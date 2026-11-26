@@ -2,13 +2,13 @@
 const CATEGORIES = [
   { id: "hit",     name: "★ Хиты" },
   { id: "all",     name: "Всё меню" },
-  { id: "soup",    name: "Первые блюда", c1: "#e3a23b", c2: "#7a3b12" },
-  { id: "main",    name: "Вторые блюда", c1: "#34d27b", c2: "#0f3b25" },
-  { id: "grill",   name: "Шашлыки",      c1: "#d9483b", c2: "#3b0f0b" },
-  { id: "salad",   name: "Салаты",       c1: "#9be37a", c2: "#1f4a17" },
-  { id: "bakery",  name: "Выпечка",      c1: "#f0c987", c2: "#6b4318" },
-  { id: "dessert", name: "Десерты",      c1: "#f3a0b8", c2: "#4a1a2a" },
-  { id: "drinks",  name: "Напитки",      c1: "#7ec8e3", c2: "#123a4a" },
+  { id: "soup",    name: "Первые блюда", c1: "#b4472c", c2: "#f3dcd2" },
+  { id: "main",    name: "Вторые блюда", c1: "#1f5a40", c2: "#d7e8de" },
+  { id: "grill",   name: "Шашлыки",      c1: "#8f2f1f", c2: "#f1d6cf" },
+  { id: "salad",   name: "Салаты",       c1: "#4f7a2e", c2: "#e2edd6" },
+  { id: "bakery",  name: "Выпечка",      c1: "#8a5a2b", c2: "#efe1cf" },
+  { id: "dessert", name: "Десерты",      c1: "#9a3d63", c2: "#f2dbe5" },
+  { id: "drinks",  name: "Напитки",      c1: "#2d5f7a", c2: "#d8e7ef" },
 ];
 
 const MENU = [
@@ -87,50 +87,14 @@ const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ============ МЕДАЛЬОН ============ */
-(function medallion() {
-  const svg = $("#medallion");
-  const ns = "http://www.w3.org/2000/svg";
-  const el = (tag, attrs, parent) => {
-    const n = document.createElementNS(ns, tag);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    parent.appendChild(n);
-    return n;
-  };
-  const ring = (cls, count, r, petal, color, width) => {
-    const g = el("g", { class: "ring " + cls }, svg);
-    for (let i = 0; i < count; i++) {
-      el("path", {
-        d: petal(r),
-        transform: `rotate(${(360 / count) * i})`,
-        fill: "none", stroke: color, "stroke-width": width, opacity: .85,
-      }, g);
-    }
-    return g;
-  };
-  el("circle", { r: 196, fill: "none", stroke: "rgba(231,194,122,.25)", "stroke-width": 1 }, svg);
-  el("circle", { r: 186, fill: "none", stroke: "rgba(231,194,122,.15)", "stroke-width": 6, "stroke-dasharray": "2 10" }, svg);
-  ring("r1", 24, 180, (r) => `M0 ${-r} Q14 ${-r + 30} 0 ${-r + 60} Q-14 ${-r + 30} 0 ${-r}`, "rgba(231,194,122,.55)", 1.2);
-  // кочкор мүйүз — «бараньи рога», главный кыргызский орнамент
-  ring("r2", 12, 130, (r) => `M0 ${-r + 70} C0 ${-r + 40} 10 ${-r + 6} 34 ${-r + 6} C54 ${-r + 6} 58 ${-r + 30} 44 ${-r + 36} C34 ${-r + 40} 28 ${-r + 30} 36 ${-r + 24}
-    M0 ${-r + 70} C0 ${-r + 40} -10 ${-r + 6} -34 ${-r + 6} C-54 ${-r + 6} -58 ${-r + 30} -44 ${-r + 36} C-34 ${-r + 40} -28 ${-r + 30} -36 ${-r + 24}`, "rgba(52,210,123,.65)", 1.6);
-  ring("r3", 12, 70, (r) => `M0 ${-r} L12 ${-r + 30} L0 ${-r + 50} L-12 ${-r + 30}Z`, "rgba(231,194,122,.7)", 1.4);
-  // түндүк — венец юрты, как на флаге Кыргызстана
-  const core = el("g", { class: "core" }, svg);
-  for (let i = 0; i < 40; i++) el("path", { d: "M0 -36 L3 -46 L-3 -46Z", fill: "#e7c27a", transform: `rotate(${i * 9})` }, core);
-  el("circle", { r: 34, fill: "#34d27b" }, core);
-  el("circle", { r: 22, fill: "none", stroke: "#0b1510", "stroke-width": 3 }, core);
-  [-9, 0, 9].forEach((o) => {
-    el("path", { d: `M${o} -21 Q${o * 1.6} 0 ${o} 21`, fill: "none", stroke: "#0b1510", "stroke-width": 2.6 }, core);
-    el("path", { d: `M-21 ${o} Q0 ${o * 1.6} 21 ${o}`, fill: "none", stroke: "#0b1510", "stroke-width": 2.6 }, core);
-  });
-})();
-
-/* ============ БЕГУЩАЯ СТРОКА ============ */
-(function ticker() {
-  const words = ["Плов ташкентский", "Самса из тандыра", "Лагман", "Шурпа", "Корейка на углях", "Манты", "Пахлава", "Чай с чабрецом", "Люля-кебаб", "Куза димлама"];
-  const html = words.map((w) => `<span>${w}</span>`).join("");
-  $("#ticker").innerHTML = html + html;
+/* ============ ГАЛЕРЕЯ ============ */
+const PHOTOS = [
+  ["plov", "Плов из казана"], ["lagman", "Лагман"], ["shurpa", "Шорпо"], ["manty", "Манты"],
+  ["shashlyk", "Шашлык на углях"], ["kazakh", "Мясо по-казахски"], ["cezar", "Цезарь с курицей"], ["azia", "Салат «Азия»"],
+];
+(function gallery() {
+  $("#galleryGrid").innerHTML = PHOTOS.map(([f, t]) =>
+    `<figure class="ph reveal"><img src="img/${f}.jpg" alt="${t}" width="640" height="640" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
 })();
 
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
@@ -256,6 +220,13 @@ $("#tabs").addEventListener("click", (e) => {
   activeCat = b.dataset.cat;
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", t === b));
   renderMenu();
+});
+$("#tiles").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tile]");
+  if (!t) return;
+  const tab = document.querySelector(`.tab[data-cat="${t.dataset.tile}"]`);
+  if (tab) tab.click();
+  $("#tabs").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
 });
 $("#search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
 
@@ -392,7 +363,7 @@ const SETS = [
   const pool = MENU.filter((d) => ["main", "soup", "grill"].includes(d.cat));
   const items = [...pool].sort(() => Math.random() - .5).slice(0, 10);
   const n = items.length, seg = (Math.PI * 2) / n, R = canvas.width / 2;
-  const colors = ["#1f6b45", "#13241b", "#c9963f", "#13241b", "#8f2e25", "#13241b"];
+  const colors = ["#b4472c", "#f7f2ea", "#1f5a40", "#f7f2ea", "#8a5a2b", "#f7f2ea"];
 
   ctx.translate(R, R);
   items.forEach((d, i) => {
@@ -403,13 +374,13 @@ const SETS = [
     ctx.closePath();
     ctx.fillStyle = colors[i % colors.length];
     ctx.fill();
-    ctx.strokeStyle = "rgba(231,194,122,.5)";
+    ctx.strokeStyle = "rgba(29,24,19,.25)";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.save();
     ctx.rotate(a0 + seg / 2);
-    ctx.fillStyle = colors[i % colors.length] === "#c9963f" ? "#1b1206" : "#f3ead8";
-    ctx.font = "700 26px Manrope, sans-serif";
+    ctx.fillStyle = colors[i % colors.length] === "#f7f2ea" ? "#1d1813" : "#ffffff";
+    ctx.font = "600 26px Montserrat, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     const label = d.name.length > 18 ? d.name.slice(0, 17) + "…" : d.name;
@@ -420,7 +391,7 @@ const SETS = [
   for (let i = 0; i < 60; i++) {
     ctx.save();
     ctx.rotate((i / 60) * Math.PI * 2);
-    ctx.fillStyle = i % 2 ? "#e7c27a" : "#34d27b";
+    ctx.fillStyle = i % 2 ? "#b4472c" : "#1f5a40";
     ctx.beginPath();
     ctx.arc(0, -(R - 12), 4, 0, Math.PI * 2);
     ctx.fill();
