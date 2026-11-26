@@ -1,6 +1,7 @@
 /* ============ ДАННЫЕ МЕНЮ ============ */
 const CATEGORIES = [
-  { id: "all",     name: "Всё" },
+  { id: "hit",     name: "★ Хиты" },
+  { id: "all",     name: "Всё меню" },
   { id: "soup",    name: "Первые блюда", c1: "#e3a23b", c2: "#7a3b12" },
   { id: "main",    name: "Вторые блюда", c1: "#34d27b", c2: "#0f3b25" },
   { id: "grill",   name: "Шашлыки",      c1: "#d9483b", c2: "#3b0f0b" },
@@ -13,7 +14,7 @@ const CATEGORIES = [
 const MENU = [
   // Первые блюда
   { cat: "soup", name: "Шурпа с говядиной", price: 380 },
-  { cat: "soup", name: "Шурпа с бараниной", price: 380 },
+  { cat: "soup", name: "Шурпа с бараниной", price: 380, hit: true },
   { cat: "soup", name: "Нохат шурпа", price: 350, note: "с нутом" },
   { cat: "soup", name: "Мясо по-казахски", price: 320 },
   { cat: "soup", name: "Мастава", price: 300, note: "рисовый суп" },
@@ -24,10 +25,10 @@ const MENU = [
   // Вторые блюда
   { cat: "main", name: "Плов ташкентский", price: 400, hit: true },
   { cat: "main", name: "Плов девзира", price: 380 },
-  { cat: "main", name: "Лагман айрим сай", price: 400 },
+  { cat: "main", name: "Лагман айрим сай", price: 400, hit: true },
   { cat: "main", name: "Жареный лагман", price: 400 },
   { cat: "main", name: "Уйгурский лагман", price: 380 },
-  { cat: "main", name: "Манты из говядины", price: 380, note: "10 штук" },
+  { cat: "main", name: "Манты из говядины", price: 380, note: "10 штук", hit: true },
   { cat: "main", name: "Жареные манты", price: 400 },
   { cat: "main", name: "Урама", price: 380 },
   { cat: "main", name: "Жаркое из курицы", price: 380 },
@@ -41,7 +42,7 @@ const MENU = [
   { cat: "grill", name: "Корейка из баранины", price: 650, hit: true },
   { cat: "grill", name: "Шашлык из печени", price: 220 },
   { cat: "grill", name: "Крылышки", price: 230 },
-  { cat: "grill", name: "Люля-кебаб", price: 220 },
+  { cat: "grill", name: "Люля-кебаб", price: 220, hit: true },
   // Салаты
   { cat: "salad", name: "Цезарь с курицей", price: 300 },
   { cat: "salad", name: "Нежность", price: 300 },
@@ -64,10 +65,10 @@ const MENU = [
   { cat: "dessert", name: "Чизкейк классический", price: 150 },
   { cat: "dessert", name: "Чизкейк шоколадный", price: 150 },
   { cat: "dessert", name: "Торт", price: 150 },
-  { cat: "dessert", name: "Пахлава", price: 200 },
+  { cat: "dessert", name: "Пахлава", price: 200, hit: true },
   // Напитки
   { cat: "drinks", name: "Лимонный чай", price: 150 },
-  { cat: "drinks", name: "Чай с чабрецом", price: 100 },
+  { cat: "drinks", name: "Чай с чабрецом", price: 100, hit: true },
   { cat: "drinks", name: "Чай с навотом", price: 100 },
   { cat: "drinks", name: "Чёрный чай", price: 60 },
   { cat: "drinks", name: "Зелёный чай", price: 60 },
@@ -143,16 +144,17 @@ function renderCart() {
   const list = $("#cartList");
   const entries = Object.entries(cart);
   $("#cartCount").textContent = cartCount();
+  $("#openCart").setAttribute("aria-label", `Открыть заказ: ${cartCount()} шт. на ${rub(cartTotal())}`);
   $("#cartTotal").textContent = rub(cartTotal());
   if (!entries.length) {
-    list.innerHTML = `<div class="cart__empty"><strong>Скатерть пока пуста</strong>Добавь блюда из меню — и здесь появится твой дастархан.</div>`;
+    list.innerHTML = `<div class="cart__empty"><strong>Дастархан пока пуст</strong>Нажмите «+» у блюда в меню — оно появится здесь.</div>`;
     return;
   }
   list.innerHTML = entries.map(([id, q]) => {
     const d = MENU[id];
     return `<div class="cart__item">
       <b>${d.name}</b>
-      <div class="qty"><button data-dec="${id}" aria-label="Меньше">−</button><b>${q}</b><button data-inc="${id}" aria-label="Больше">+</button></div>
+      <div class="qty"><button data-dec="${id}" aria-label="Убрать одну порцию: ${d.name}">−</button><b aria-label="${q} шт.">${q}</b><button data-inc="${id}" aria-label="Добавить ещё порцию: ${d.name}">+</button></div>
       <small>${rub(d.price * q)}</small>
     </div>`;
   }).join("");
@@ -164,8 +166,25 @@ function orderText() {
 }
 
 const cartEl = $("#cart"), overlay = $("#overlay");
-function openCart() { cartEl.classList.add("open"); cartEl.setAttribute("aria-hidden", "false"); overlay.hidden = false; }
-function closeCart() { cartEl.classList.remove("open"); cartEl.setAttribute("aria-hidden", "true"); overlay.hidden = true; }
+let lastFocus = null;
+function openCart() {
+  lastFocus = document.activeElement;
+  cartEl.inert = false; cartEl.classList.add("open"); overlay.hidden = false;
+  $("#closeCart").focus();
+}
+function closeCart() {
+  if (!cartEl.classList.contains("open")) return;
+  cartEl.classList.remove("open"); cartEl.inert = true; overlay.hidden = true;
+  if (lastFocus) lastFocus.focus();
+}
+// удерживаем фокус внутри открытой корзины
+cartEl.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const f = [...cartEl.querySelectorAll("button, a[href], select")].filter((el) => !el.disabled && el.offsetParent);
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 $("#openCart").addEventListener("click", openCart);
 $("#closeCart").addEventListener("click", closeCart);
 overlay.addEventListener("click", closeCart);
@@ -173,12 +192,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(
 $("#clearCart").addEventListener("click", () => { cart = {}; saveCart(); renderCart(); syncCards(); });
 $("#cartPlace").addEventListener("change", (e) => { $("#callOrder").href = "tel:" + e.target.value; });
 $("#copyOrder").addEventListener("click", async () => {
-  if (!cartCount()) return toast("Сначала добавь что-нибудь вкусное");
-  try { await navigator.clipboard.writeText(orderText()); toast("Заказ скопирован — можно отправить в мессенджер"); }
-  catch (e) { toast("Не удалось скопировать"); }
+  if (!cartCount()) return toast("Сначала добавьте блюда в заказ");
+  try { await navigator.clipboard.writeText(orderText()); toast("Список скопирован — вставьте его в сообщение"); }
+  catch (e) { toast("Не получилось скопировать. Позвоните нам — продиктуем вместе"); }
 });
 $("#callOrder").addEventListener("click", (e) => {
-  if (!cartCount()) { e.preventDefault(); toast("Дастархан пуст — добавь блюда"); }
+  if (!cartCount()) { e.preventDefault(); toast("Сначала добавьте блюда в заказ"); }
 });
 
 document.addEventListener("click", (e) => {
@@ -190,10 +209,16 @@ document.addEventListener("click", (e) => {
     setQty(id, (cart[id] || 0) + 1);
     const btn = $("#openCart");
     btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump");
-    toast(`«${MENU[id].name}» на дастархане`);
+    toast(`${MENU[id].name} — в заказе`);
   }
+  const inCart = e.target.closest("#cart");
   if (inc) setQty(+inc.dataset.inc, (cart[inc.dataset.inc] || 0) + 1);
   if (dec) setQty(+dec.dataset.dec, (cart[dec.dataset.dec] || 0) - 1);
+  // после перерисовки возвращаем фокус на ту же кнопку
+  if (inCart && (inc || dec)) {
+    const sel = inc ? `#cart [data-inc="${inc.dataset.inc}"]` : `#cart [data-dec="${dec.dataset.dec}"]`;
+    (document.querySelector(sel) || $("#closeCart")).focus();
+  }
 });
 
 let toastTimer;
@@ -206,29 +231,33 @@ function toast(msg) {
 }
 
 /* ============ МЕНЮ ============ */
-let activeCat = "all", query = "";
+let activeCat = "hit", query = "";
 
 $("#tabs").innerHTML = CATEGORIES.map((c) =>
-  `<button class="tab" role="tab" data-cat="${c.id}" aria-selected="${c.id === "all"}">${c.name}</button>`).join("");
+  `<button class="tab" data-cat="${c.id}" aria-pressed="${c.id === "hit"}">${c.name}</button>`).join("");
 $("#tabs").addEventListener("click", (e) => {
   const b = e.target.closest(".tab");
   if (!b) return;
   activeCat = b.dataset.cat;
-  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t === b));
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", t === b));
   renderMenu();
 });
 $("#search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
 
 function renderMenu() {
-  const items = MENU.filter((d) =>
-    (activeCat === "all" || d.cat === activeCat) && d.name.toLowerCase().includes(query));
-  $("#empty").hidden = items.length > 0;
+  // при поиске ищем по всему меню, а не только в выбранном разделе
+  const items = MENU.filter((d) => query
+    ? d.name.toLowerCase().includes(query)
+    : activeCat === "all" || (activeCat === "hit" ? d.hit : d.cat === activeCat));
+  const empty = $("#empty");
+  empty.hidden = items.length > 0;
+  if (!items.length) empty.textContent = `По запросу «${query}» ничего не нашлось. Проверьте написание или позвоните нам — спросим у повара.`;
   $("#grid").innerHTML = items.map((d, i) => {
     const c = catOf(d.cat);
     return `<article class="dish" data-id="${d.id}" style="--c1:${c.c1};--c2:${c.c2};--r:${(d.id * 37) % 360}deg;animation-delay:${Math.min(i, 12) * 35}ms">
-      <div class="dish__art"></div>
+      <div class="dish__art" aria-hidden="true"></div>
       <div>
-        <div class="dish__glyph">${d.name[0]}</div>
+        <div class="dish__glyph" aria-hidden="true">${d.name[0]}</div>
         <div class="dish__cat">${c.name}${d.hit ? " · хит" : ""}</div>
         <h3 class="dish__name">${d.name}</h3>
         ${d.note ? `<p class="dish__note">${d.note}</p>` : ""}
@@ -236,7 +265,7 @@ function renderMenu() {
       <div class="dish__foot">
         <span class="dish__price">${rub(d.price)}</span>
         <button class="add" data-add="${d.id}" aria-label="Добавить ${d.name}">+</button>
-        <div class="qty"><button data-dec="${d.id}" aria-label="Меньше">−</button><b>0</b><button data-inc="${d.id}" aria-label="Больше">+</button></div>
+        <div class="qty"><button data-dec="${d.id}" aria-label="Убрать одну порцию: ${d.name}">−</button><b aria-live="polite">0</b><button data-inc="${d.id}" aria-label="Добавить ещё порцию: ${d.name}">+</button></div>
       </div>
     </article>`;
   }).join("");
@@ -272,7 +301,7 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
   const btn = $("#teapotBtn"), fill = $("#teaFill"), status = $("#ritualStatus");
   const steps = document.querySelectorAll("#ritualSteps li");
   const dots = document.querySelectorAll("#ritualDots i");
-  const msgs = ["Лой… возвращаем в чайник", "Мой… ещё разок обратно", "Чой! Ош бўлсин — пей на здоровье"];
+  const msgs = ["Лой — возвращаем в чайник", "Мой — ещё раз обратно", "Чой! Ош бўлсин — пейте на здоровье"];
   let step = 0, busy = false;
   const setFill = (level) => { fill.style.transform = `translateY(${10 - 66 * level}px)`; };
   setFill(0);
@@ -283,7 +312,7 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
       step = 0; btn.classList.remove("ready"); setFill(0);
       steps.forEach((s) => s.classList.remove("done"));
       dots.forEach((d) => d.classList.remove("on"));
-      status.textContent = "Нажми на чайник, чтобы налить";
+      status.textContent = "Нажмите на чайник, чтобы налить";
       return;
     }
     busy = true;
@@ -297,11 +326,11 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
       status.textContent = msgs[step];
       step++;
       if (step < 3) {
-        setTimeout(() => { setFill(0); busy = false; status.textContent += " — нажми снова"; }, 900);
+        setTimeout(() => { setFill(0); busy = false; status.textContent += ". Нажмите снова"; }, 900);
       } else {
         btn.classList.add("ready");
         busy = false;
-        setTimeout(() => { if (step >= 3) status.textContent = "Чой! Нажми, чтобы заварить заново"; }, 3500);
+        setTimeout(() => { if (step >= 3) status.textContent = "Чай готов. Нажмите, чтобы заварить заново"; }, 3500);
       }
     }, 2300);
   });
@@ -329,7 +358,7 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
     ctx.stroke();
     ctx.save();
     ctx.rotate(a0 + seg / 2);
-    ctx.fillStyle = "#f3ead8";
+    ctx.fillStyle = colors[i % colors.length] === "#c9963f" ? "#1b1206" : "#f3ead8";
     ctx.font = "700 26px Manrope, sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -359,13 +388,13 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
     const current = ((rot % 360) + 360) % 360;
     rot += 360 * 6 + ((target - current + 360) % 360);
     canvas.style.transform = `rotate(${rot}deg)`;
-    out.innerHTML = `<p class="muted">Казан крутится…</p>`;
+    out.innerHTML = `<p class="muted">Казан выбирает…</p>`;
     setTimeout(() => {
       const d = items[i];
-      out.innerHTML = `<p class="eyebrow">Сегодня ты ешь</p>
+      out.innerHTML = `<p class="eyebrow">Сегодня у вас</p>
         <h3>${d.name}</h3>
         <p class="price">${rub(d.price)}</p>
-        <button class="btn btn--gold" data-add="${d.id}">Добавить на дастархан</button>`;
+        <button class="btn btn--gold" data-add="${d.id}">Добавить в заказ</button>`;
       btn.disabled = false;
     }, reduceMotion ? 50 : 5100);
   });
@@ -387,5 +416,19 @@ const io = new IntersectionObserver((entries) => {
 document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
 
 $("#year").textContent = new Date().getFullYear();
+
+// Кнопка остановки анимации (WCAG 2.2.2)
+(function motion() {
+  const btn = $("#motionToggle");
+  let off = false;
+  try { off = localStorage.getItem("islom-motion") === "off"; } catch (e) {}
+  const apply = () => {
+    document.documentElement.classList.toggle("no-motion", off);
+    btn.setAttribute("aria-pressed", off);
+    btn.textContent = off ? "Включить анимацию" : "Остановить анимацию";
+  };
+  btn.addEventListener("click", () => { off = !off; try { localStorage.setItem("islom-motion", off ? "off" : "on"); } catch (e) {} apply(); });
+  apply();
+})();
 renderMenu();
 renderCart();
