@@ -311,6 +311,41 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
   });
 }
 
+/* ============ СТОЛ ПОД СЛУЧАЙ ============ */
+const SETS = [
+  { name: "Быстрый обед", who: "1 гость",
+    items: [["Лагман айрим сай", 1], ["Самса", 1], ["Зелёный чай", 1]] },
+  { name: "Семейный ужин", who: "4 гостя",
+    items: [["Плов ташкентский", 2], ["Манты из говядины", 1], ["Шурпа с бараниной", 1], ["Ачик-чучук", 1], ["Лепёшка", 2], ["Чай с чабрецом", 2]] },
+  { name: "Встреча с друзьями", who: "4–6 гостей",
+    items: [["Шашлык из баранины", 2], ["Корейка из баранины", 1], ["Люля-кебаб", 2], ["Крылышки", 1], ["Овощная грядка", 1], ["Лепёшка", 3], ["RC Cola 1,5 л", 2]] },
+  { name: "Чай и сладкое", who: "2 гостя",
+    items: [["Пахлава", 2], ["Чизкейк классический", 1], ["Лимонный чай", 2]] },
+];
+(function sets() {
+  const byName = (n) => MENU.find((d) => d.name === n);
+  const guests = (w) => parseInt(w, 10) || 1;
+  $("#setsGrid").innerHTML = SETS.map((set, i) => {
+    const total = set.items.reduce((s, [n, q]) => s + byName(n).price * q, 0);
+    return `<article class="set reveal" style="--i:${i}">
+      <div class="set__top"><h3>${set.name}</h3><span class="set__who">${set.who}</span></div>
+      <ul>${set.items.map(([n, q]) => `<li><span>${n}</span><span>${q > 1 ? "× " + q : ""}</span></li>`).join("")}</ul>
+      <div class="set__foot">
+        <div><b>${rub(total)}</b><small>≈ ${rub(Math.round(total / guests(set.who) / 10) * 10)} с человека</small></div>
+        <button class="btn btn--gold" data-set="${i}">Добавить стол</button>
+      </div>
+    </article>`;
+  }).join("");
+  $("#setsGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-set]");
+    if (!b) return;
+    SETS[b.dataset.set].items.forEach(([n, q]) => { const d = byName(n); cart[d.id] = (cart[d.id] || 0) + q; });
+    saveCart(); renderCart(); syncCards();
+    toast(`«${SETS[b.dataset.set].name}» — в вашем списке`);
+    const btn = $("#openCart"); btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump");
+  });
+})();
+
 /* ============ ЧАЙНЫЙ РИТУАЛ ============ */
 (function ritual() {
   const btn = $("#teapotBtn"), fill = $("#teaFill"), status = $("#ritualStatus");
