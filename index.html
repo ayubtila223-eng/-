@@ -24,9 +24,9 @@
       <a href="#wheel">Что поесть?</a>
       <a href="#visit">Адреса</a>
     </nav>
-    <button class="nav__cart" id="openCart" aria-label="Открыть заказ">
+    <button class="nav__cart" id="openCart" aria-label="Открыть мой список">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 10h18l-2 9H5zM8 10l4-6 4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-      <span>Заказ</span>
+      <span>Мой список</span>
       <b id="cartCount">0</b>
     </button>
   </header>
@@ -70,7 +70,7 @@
       <div class="section__head reveal">
         <p class="eyebrow">Меню</p>
         <h2>Соберите свой <em>дастархан</em></h2>
-        <p class="muted">Дастархан — это ваш заказ. Нажимайте «+» у блюд, а потом позвоните нам: продиктуйте список, и мы всё приготовим.</p>
+        <p class="muted">Нажимайте «+» у блюд, которые хотите попробовать, — они соберутся в ваш список. В чайхане просто покажите его официанту. Доставки у нас нет: всё самое вкусное — горячим, прямо из казана, у нас в зале.</p>
       </div>
 
       <div class="menu__controls reveal">
@@ -164,8 +164,9 @@
     <!-- VISIT -->
     <section class="section visit" id="visit">
       <div class="section__head reveal">
-        <p class="eyebrow">Приходите в гости</p>
-        <h2>Два <em>дома</em> в Петербурге</h2>
+        <p class="eyebrow">Только в зале · без доставки</p>
+        <h2>Ждём вас <em>в гости</em></h2>
+        <p class="muted">Доставки у нас нет — плов, самса и чай лучше всего прямо с огня. Приходите в любую из двух чайхан.</p>
       </div>
       <div class="visit__cards">
         <article class="place reveal">
@@ -211,23 +212,18 @@
   <div class="overlay" id="overlay" hidden></div>
   <aside class="cart" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" inert>
     <div class="cart__head">
-      <h2 id="cartTitle">Ваш заказ</h2>
+      <h2 id="cartTitle">Мой список</h2>
       <button class="icon-btn" id="closeCart" aria-label="Закрыть">✕</button>
     </div>
     <div class="cart__cloth" id="cartList"></div>
     <div class="cart__foot">
       <div class="cart__total"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
-      <label class="cart__select">В какую чайхану звоним?
-        <select id="cartPlace">
-          <option value="+79062690303">Автовская 35 · +7 (906) 269-03-03</option>
-          <option value="+79516520945">Планерная 24Б · +7 (951) 652-09-45</option>
-        </select>
-      </label>
+      <p class="cart__note">Доставки нет. Приходите в чайхану и покажите этот список официанту — так заказать быстрее.</p>
       <div class="cart__actions">
         <button class="btn btn--ghost" id="copyOrder">Скопировать список</button>
-        <a class="btn btn--gold" id="callOrder" href="tel:+79062690303">Позвонить и заказать</a>
+        <button class="btn btn--gold" id="showWaiter" aria-pressed="false">Показать официанту</button>
       </div>
-      <button class="link-btn" id="clearCart">Очистить заказ</button>
+      <button class="link-btn" id="clearCart">Очистить список</button>
     </div>
   </aside>
 

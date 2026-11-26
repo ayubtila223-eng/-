@@ -144,7 +144,7 @@ function renderCart() {
   const list = $("#cartList");
   const entries = Object.entries(cart);
   $("#cartCount").textContent = cartCount();
-  $("#openCart").setAttribute("aria-label", `Открыть заказ: ${cartCount()} шт. на ${rub(cartTotal())}`);
+  $("#openCart").setAttribute("aria-label", `Открыть мой список: ${cartCount()} шт. на ${rub(cartTotal())}`);
   $("#cartTotal").textContent = rub(cartTotal());
   if (!entries.length) {
     list.innerHTML = `<div class="cart__empty"><strong>Дастархан пока пуст</strong>Нажмите «+» у блюда в меню — оно появится здесь.</div>`;
@@ -162,7 +162,7 @@ function renderCart() {
 
 function orderText() {
   const lines = Object.entries(cart).map(([id, q]) => `• ${MENU[id].name} × ${q} — ${rub(MENU[id].price * q)}`);
-  return `Заказ в чайхану «Ислом ата»:\n${lines.join("\n")}\nИтого: ${rub(cartTotal())}`;
+  return `Мой список в чайхане «Ислом ата»:\n${lines.join("\n")}\nИтого: ${rub(cartTotal())}`;
 }
 
 const cartEl = $("#cart"), overlay = $("#overlay");
@@ -175,6 +175,7 @@ function openCart() {
 function closeCart() {
   if (!cartEl.classList.contains("open")) return;
   cartEl.classList.remove("open"); cartEl.inert = true; overlay.hidden = true;
+  setWaiter(false);
   if (lastFocus) lastFocus.focus();
 }
 // удерживаем фокус внутри открытой корзины
@@ -190,14 +191,21 @@ $("#closeCart").addEventListener("click", closeCart);
 overlay.addEventListener("click", closeCart);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCart(); });
 $("#clearCart").addEventListener("click", () => { cart = {}; saveCart(); renderCart(); syncCards(); });
-$("#cartPlace").addEventListener("change", (e) => { $("#callOrder").href = "tel:" + e.target.value; });
 $("#copyOrder").addEventListener("click", async () => {
-  if (!cartCount()) return toast("Сначала добавьте блюда в заказ");
-  try { await navigator.clipboard.writeText(orderText()); toast("Список скопирован — вставьте его в сообщение"); }
-  catch (e) { toast("Не получилось скопировать. Позвоните нам — продиктуем вместе"); }
+  if (!cartCount()) return toast("Сначала добавьте блюда в список");
+  try { await navigator.clipboard.writeText(orderText()); toast("Список скопирован — можно отправить друзьям"); }
+  catch (e) { toast("Не получилось скопировать — покажите список с экрана"); }
 });
-$("#callOrder").addEventListener("click", (e) => {
-  if (!cartCount()) { e.preventDefault(); toast("Сначала добавьте блюда в заказ"); }
+// Крупный вид, чтобы показать список официанту
+const waiterBtn = $("#showWaiter");
+function setWaiter(on) {
+  cartEl.classList.toggle("cart--big", on);
+  waiterBtn.setAttribute("aria-pressed", on);
+  waiterBtn.textContent = on ? "Обычный вид" : "Показать официанту";
+}
+waiterBtn.addEventListener("click", () => {
+  if (!cartCount()) return toast("Сначала добавьте блюда в список");
+  setWaiter(!cartEl.classList.contains("cart--big"));
 });
 
 document.addEventListener("click", (e) => {
@@ -209,7 +217,7 @@ document.addEventListener("click", (e) => {
     setQty(id, (cart[id] || 0) + 1);
     const btn = $("#openCart");
     btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump");
-    toast(`${MENU[id].name} — в заказе`);
+    toast(`${MENU[id].name} — в списке`);
   }
   const inCart = e.target.closest("#cart");
   if (inc) setQty(+inc.dataset.inc, (cart[inc.dataset.inc] || 0) + 1);
@@ -394,7 +402,7 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
       out.innerHTML = `<p class="eyebrow">Сегодня у вас</p>
         <h3>${d.name}</h3>
         <p class="price">${rub(d.price)}</p>
-        <button class="btn btn--gold" data-add="${d.id}">Добавить в заказ</button>`;
+        <button class="btn btn--gold" data-add="${d.id}">Добавить в список</button>`;
       btn.disabled = false;
     }, reduceMotion ? 50 : 5100);
   });
