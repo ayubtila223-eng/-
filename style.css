@@ -355,6 +355,9 @@ h2 {
 /* FOOTER */
 .footer { text-align: center; padding: 70px 20px 50px; border-top: 1px solid var(--line); position: relative; }
 .footer__orn { height: 40px; background-image: var(--orn); background-size: 40px; opacity: .25; margin-bottom: 26px; }
+.footer__cols { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px 48px; margin: 18px 0 10px; font-weight: 600; line-height: 1.9; }
+.footer__cols a:hover { color: var(--gold); }
+.tabbar a.tabbar__call { background: var(--emerald); color: #06140c; }
 .footer__name { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--gold); }
 
 /* CART */
@@ -435,7 +438,7 @@ h2 {
   .wheel__disc { margin: 0 auto; }
   .hero__medallion { right: -40vw; opacity: .3; width: 120vw; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(5, 1fr);
     position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 55;
     border: 1px solid var(--line-strong); border-radius: 999px;
     background: rgba(11, 21, 16, .88); backdrop-filter: blur(14px);

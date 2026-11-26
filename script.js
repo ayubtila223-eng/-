@@ -111,12 +111,19 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   el("circle", { r: 196, fill: "none", stroke: "rgba(231,194,122,.25)", "stroke-width": 1 }, svg);
   el("circle", { r: 186, fill: "none", stroke: "rgba(231,194,122,.15)", "stroke-width": 6, "stroke-dasharray": "2 10" }, svg);
   ring("r1", 24, 180, (r) => `M0 ${-r} Q14 ${-r + 30} 0 ${-r + 60} Q-14 ${-r + 30} 0 ${-r}`, "rgba(231,194,122,.55)", 1.2);
-  ring("r2", 16, 120, (r) => `M0 ${-r} C30 ${-r + 20} 20 ${-r + 50} 0 ${-r + 70} C-20 ${-r + 50} -30 ${-r + 20} 0 ${-r}`, "rgba(52,210,123,.6)", 1.4);
+  // кочкор мүйүз — «бараньи рога», главный кыргызский орнамент
+  ring("r2", 12, 130, (r) => `M0 ${-r + 70} C0 ${-r + 40} 10 ${-r + 6} 34 ${-r + 6} C54 ${-r + 6} 58 ${-r + 30} 44 ${-r + 36} C34 ${-r + 40} 28 ${-r + 30} 36 ${-r + 24}
+    M0 ${-r + 70} C0 ${-r + 40} -10 ${-r + 6} -34 ${-r + 6} C-54 ${-r + 6} -58 ${-r + 30} -44 ${-r + 36} C-34 ${-r + 40} -28 ${-r + 30} -36 ${-r + 24}`, "rgba(52,210,123,.65)", 1.6);
   ring("r3", 12, 70, (r) => `M0 ${-r} L12 ${-r + 30} L0 ${-r + 50} L-12 ${-r + 30}Z`, "rgba(231,194,122,.7)", 1.4);
+  // түндүк — венец юрты, как на флаге Кыргызстана
   const core = el("g", { class: "core" }, svg);
-  el("path", { d: "M0 -34 L9 -9 34 0 9 9 0 34 -9 9 -34 0 -9 -9Z", fill: "#34d27b" }, core);
-  el("path", { d: "M0 -34 L9 -9 34 0 9 9 0 34 -9 9 -34 0 -9 -9Z", fill: "#e7c27a", transform: "rotate(45) scale(.7)" }, core);
-  el("circle", { r: 7, fill: "#0b1510" }, core);
+  for (let i = 0; i < 40; i++) el("path", { d: "M0 -36 L3 -46 L-3 -46Z", fill: "#e7c27a", transform: `rotate(${i * 9})` }, core);
+  el("circle", { r: 34, fill: "#34d27b" }, core);
+  el("circle", { r: 22, fill: "none", stroke: "#0b1510", "stroke-width": 3 }, core);
+  [-9, 0, 9].forEach((o) => {
+    el("path", { d: `M${o} -21 Q${o * 1.6} 0 ${o} 21`, fill: "none", stroke: "#0b1510", "stroke-width": 2.6 }, core);
+    el("path", { d: `M-21 ${o} Q0 ${o * 1.6} 21 ${o}`, fill: "none", stroke: "#0b1510", "stroke-width": 2.6 }, core);
+  });
 })();
 
 /* ============ БЕГУЩАЯ СТРОКА ============ */
@@ -309,7 +316,7 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
   const btn = $("#teapotBtn"), fill = $("#teaFill"), status = $("#ritualStatus");
   const steps = document.querySelectorAll("#ritualSteps li");
   const dots = document.querySelectorAll("#ritualDots i");
-  const msgs = ["Лой — возвращаем в чайник", "Мой — ещё раз обратно", "Чой! Ош бўлсин — пейте на здоровье"];
+  const msgs = ["Ровно половина — пейте, пока горячий", "Подлили ещё — вы наш дорогой гость", "Кош келиңиз! Добро пожаловать"];
   let step = 0, busy = false;
   const setFill = (level) => { fill.style.transform = `translateY(${10 - 66 * level}px)`; };
   setFill(0);
@@ -326,7 +333,7 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
     busy = true;
     btn.classList.add("pouring");
     status.textContent = "Наливаем…";
-    setTimeout(() => setFill(1), 700);
+    setTimeout(() => setFill(.55), 700);
     setTimeout(() => {
       btn.classList.remove("pouring");
       steps[step].classList.add("done");
@@ -334,11 +341,11 @@ if (!reduceMotion && matchMedia("(hover: hover)").matches) {
       status.textContent = msgs[step];
       step++;
       if (step < 3) {
-        setTimeout(() => { setFill(0); busy = false; status.textContent += ". Нажмите снова"; }, 900);
+        setTimeout(() => { setFill(.12); busy = false; status.textContent += ". Нажмите снова"; }, 900);
       } else {
         btn.classList.add("ready");
         busy = false;
-        setTimeout(() => { if (step >= 3) status.textContent = "Чай готов. Нажмите, чтобы заварить заново"; }, 3500);
+        setTimeout(() => { if (step >= 3) status.textContent = "Нажмите, чтобы начать чаепитие заново"; }, 3500);
       }
     }, 2300);
   });
