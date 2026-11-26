@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Чайхана «Ислом ата» — узбекская кухня в Петербурге</title>
+  <meta name="description" content="Чайхана «Ислом ата»: плов, лагман, шурпа, шашлык и настоящий чай. Улица Автовская 35 и Планерная 24Б.">
+  <meta name="theme-color" content="#0b1510">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4l12 22 24-6-6 24 22 12-22 12 6 24-24-6-12 22-12-22-24 6 6-24L4 50l22-12-6-24 24 6z' fill='%2334d27b'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top"><span class="star"></span>Ислом ата</a>
+    <nav class="nav__links">
+      <a href="#menu">Меню</a>
+      <a href="#ritual">Чайный ритуал</a>
+      <a href="#wheel">Что поесть?</a>
+      <a href="#visit">Адреса</a>
+    </nav>
+    <button class="nav__cart" id="openCart" aria-label="Открыть дастархан">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 10h18l-2 9H5zM8 10l4-6 4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>Дастархан</span>
+      <b id="cartCount">0</b>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero__pattern" aria-hidden="true"></div>
+      <div class="hero__medallion" aria-hidden="true">
+        <svg id="medallion" viewBox="-200 -200 400 400"></svg>
+      </div>
+      <div class="hero__content">
+        <p class="eyebrow">Чайхана · с любовью из Узбекистана</p>
+        <h1 class="hero__title">
+          <span class="line">Ислом</span>
+          <span class="line line--accent">ата</span>
+        </h1>
+        <p class="hero__lead">Место, где плов томится в казане, лепёшка дышит жаром тандыра, а чай наливают трижды — чтобы он стал по-настоящему вкусным.</p>
+        <div class="hero__cta">
+          <a class="btn btn--gold" href="#menu">Открыть меню</a>
+          <a class="btn btn--ghost" href="tel:+79062690303">Позвонить</a>
+        </div>
+      </div>
+      <div class="hero__steam" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <a class="scroll-hint" href="#menu" aria-label="Листать вниз"><span></span></a>
+    </section>
+
+    <!-- TICKER -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track" id="ticker"></div>
+    </div>
+
+    <!-- MENU -->
+    <section class="section menu" id="menu">
+      <div class="section__head reveal">
+        <p class="eyebrow">Меню</p>
+        <h2>Собери свой <em>дастархан</em></h2>
+        <p class="muted">Нажимай «+» — блюда соберутся на скатерти. Потом просто позвони, и мы всё приготовим.</p>
+      </div>
+
+      <div class="menu__controls reveal">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search" type="search" placeholder="Найти блюдо…" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Такого блюда пока нет — но можно спросить у повара 🙂</p>
+    </section>
+
+    <!-- RITUAL -->
+    <section class="section ritual" id="ritual">
+      <div class="ritual__text reveal">
+        <p class="eyebrow">Чайный ритуал</p>
+        <h2>Қайтариш — <em>трижды</em></h2>
+        <p>В чайхане чай не пьют сразу. Его наливают в пиалу и возвращают обратно в чайник три раза — так заварка раскрывается полностью. Попробуй сам: нажимай на чайник.</p>
+        <ol class="ritual__steps" id="ritualSteps">
+          <li>Лой — глина. Чай ещё мутный.</li>
+          <li>Мой — масло. Аромат проснулся.</li>
+          <li>Чой — чай. Готово, можно пить!</li>
+        </ol>
+      </div>
+      <div class="ritual__stage reveal">
+        <button class="teapot-btn" id="teapotBtn" aria-label="Налить чай">
+          <svg viewBox="0 0 400 320" class="tea-scene" aria-hidden="true">
+            <defs>
+              <linearGradient id="potGrad" x1="0" x2="1">
+                <stop offset="0" stop-color="#1f6b45"/>
+                <stop offset=".5" stop-color="#34d27b"/>
+                <stop offset="1" stop-color="#145234"/>
+              </linearGradient>
+              <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e3a23b"/>
+                <stop offset="1" stop-color="#9a5a14"/>
+              </linearGradient>
+              <clipPath id="cupClip"><path d="M250 236 h110 l-10 52 q-45 18 -90 0 z"/></clipPath>
+            </defs>
+            <g id="teapot" class="teapot">
+              <path d="M150 128 q-6 -30 30 -34 q36 4 30 34" fill="none" stroke="#e7c27a" stroke-width="6"/>
+              <ellipse cx="180" cy="98" rx="10" ry="6" fill="#e7c27a"/>
+              <path d="M110 130 h140 q14 70 -30 96 h-80 q-44 -26 -30 -96z" fill="url(#potGrad)"/>
+              <path d="M120 150 h120" stroke="#e7c27a" stroke-width="3" stroke-dasharray="6 6"/>
+              <circle cx="180" cy="182" r="18" fill="none" stroke="#e7c27a" stroke-width="3"/>
+              <path d="M180 166 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#e7c27a"/>
+              <path d="M248 160 q40 -6 60 -40 l10 6 q-18 44 -64 56z" fill="url(#potGrad)"/>
+              <path d="M112 150 q-46 0 -40 36 q6 30 46 26" fill="none" stroke="#e7c27a" stroke-width="7"/>
+            </g>
+            <path id="stream" class="stream" d="M316 124 Q320 190 305 250" fill="none" stroke="url(#teaGrad)" stroke-width="6" stroke-linecap="round"/>
+            <g class="cup">
+              <g clip-path="url(#cupClip)">
+                <rect x="240" y="236" width="130" height="70" fill="rgba(255,255,255,.04)"/>
+                <rect id="teaFill" x="240" y="296" width="130" height="70" fill="url(#teaGrad)"/>
+              </g>
+              <path d="M250 236 h110 l-10 52 q-45 18 -90 0 z" fill="none" stroke="#e7c27a" stroke-width="3"/>
+              <path d="M262 250 h86" stroke="#e7c27a" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>
+            </g>
+            <g class="cup-steam" id="cupSteam">
+              <path d="M290 226 q-10 -16 0 -32 q10 -16 0 -32"/>
+              <path d="M310 226 q-10 -16 0 -32 q10 -16 0 -32"/>
+              <path d="M330 226 q-10 -16 0 -32 q10 -16 0 -32"/>
+            </g>
+          </svg>
+        </button>
+        <p class="ritual__status" id="ritualStatus">Нажми на чайник, чтобы налить</p>
+        <div class="ritual__dots" id="ritualDots"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- WHEEL -->
+    <section class="section wheel" id="wheel">
+      <div class="section__head reveal">
+        <p class="eyebrow">Не можешь выбрать?</p>
+        <h2>Пусть решит <em>казан судьбы</em></h2>
+      </div>
+      <div class="wheel__wrap reveal">
+        <div class="wheel__disc">
+          <div class="wheel__pointer" aria-hidden="true"></div>
+          <canvas id="wheelCanvas" width="640" height="640" aria-label="Колесо выбора блюда"></canvas>
+          <button class="wheel__spin" id="spinBtn">Крутить</button>
+        </div>
+        <div class="wheel__result" id="wheelResult" aria-live="polite">
+          <p class="muted">Нажми «Крутить» — и казан выберет тебе обед.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section class="section visit" id="visit">
+      <div class="section__head reveal">
+        <p class="eyebrow">Приходите в гости</p>
+        <h2>Два <em>дома</em> в Петербурге</h2>
+      </div>
+      <div class="visit__cards">
+        <article class="place reveal">
+          <div class="place__num">01</div>
+          <h3>Улица Автовская, 35</h3>
+          <p class="muted">Уютный зал, горячий тандыр и большой казан плова.</p>
+          <div class="place__phones">
+            <a href="tel:+79062690303">+7 (906) 269-03-03</a>
+            <a href="tel:+79602690707">+7 (960) 269-07-07</a>
+          </div>
+          <a class="btn btn--ghost" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%2C%20%D0%90%D0%B2%D1%82%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%2035">Открыть на карте →</a>
+        </article>
+        <article class="place reveal">
+          <div class="place__num">02</div>
+          <h3>Улица Планерная, 24Б</h3>
+          <p class="muted">Шашлык на углях, свежая самса и чай с чабрецом.</p>
+          <div class="place__phones">
+            <a href="tel:+79516520945">+7 (951) 652-09-45</a>
+            <a href="tel:+79052560404">+7 (905) 256-04-04</a>
+          </div>
+          <a class="btn btn--ghost" target="_blank" rel="noopener" href="https://yandex.ru/maps/?text=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%2C%20%D0%9F%D0%BB%D0%B0%D0%BD%D0%B5%D1%80%D0%BD%D0%B0%D1%8F%2024%D0%91">Открыть на карте →</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__orn" aria-hidden="true"></div>
+    <p class="footer__name">Чайхана «Ислом ата»</p>
+    <p class="muted">Ош бўлсин! — Приятного аппетита!</p>
+    <p class="muted small">© <span id="year"></span> Ислом ата</p>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart" id="cart" aria-hidden="true" aria-label="Дастархан">
+    <div class="cart__head">
+      <h3>Твой дастархан</h3>
+      <button class="icon-btn" id="closeCart" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="cart__cloth" id="cartList"></div>
+    <div class="cart__foot">
+      <div class="cart__total"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
+      <label class="cart__select">Куда звоним?
+        <select id="cartPlace">
+          <option value="+79062690303">Автовская 35 · +7 (906) 269-03-03</option>
+          <option value="+79516520945">Планерная 24Б · +7 (951) 652-09-45</option>
+        </select>
+      </label>
+      <div class="cart__actions">
+        <button class="btn btn--ghost" id="copyOrder">Скопировать заказ</button>
+        <a class="btn btn--gold" id="callOrder" href="tel:+79062690303">Позвонить и заказать</a>
+      </div>
+      <button class="link-btn" id="clearCart">Очистить</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
