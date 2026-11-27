@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "historyId": "88d7ab2f-e8be-4de2-8f61-164813ff9ca6",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "/root/.cache/hyperframes/history/88d7ab2f-e8be-4de2-8f61-164813ff9ca6/blobs/72/729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "CLAUDE.md": {
+      "hash": "729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb",
+      "content": "/root/.cache/hyperframes/history/88d7ab2f-e8be-4de2-8f61-164813ff9ca6/blobs/72/729e31835a21c7b42ee006e2aacc63016abc05d26883f871ad3bf206943f2cfb"
+    },
+    "hyperframes.json": {
+      "hash": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+      "content": "/root/.cache/hyperframes/history/88d7ab2f-e8be-4de2-8f61-164813ff9ca6/blobs/53/53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50"
+    },
+    "index.html": {
+      "hash": "bb26a8f483c4b8ed34f95e1a3fd8bd97e06440351dcb1c24c71d2abdbb1a1d15",
+      "content": "/root/.cache/hyperframes/history/88d7ab2f-e8be-4de2-8f61-164813ff9ca6/blobs/bb/bb26a8f483c4b8ed34f95e1a3fd8bd97e06440351dcb1c24c71d2abdbb1a1d15"
+    },
+    "meta.json": {
+      "hash": "2b01eccdb71383622fdc88181981fa7ab6c5c0aa801482de6f677a4af6dbdd82",
+      "content": "/root/.cache/hyperframes/history/88d7ab2f-e8be-4de2-8f61-164813ff9ca6/blobs/2b/2b01eccdb71383622fdc88181981fa7ab6c5c0aa801482de6f677a4af6dbdd82"
+    },
+    "package.json": {
+      "hash": "1bf31f668bcf8ec59aeb53b85e3d4b8501318a3bb5fb694657e33c7daccb2c45",
+      "content": "/root/.cache/hyperframes/history/88d7ab2f-e8be-4de2-8f61-164813ff9ca6/blobs/1b/1bf31f668bcf8ec59aeb53b85e3d4b8501318a3bb5fb694657e33c7daccb2c45"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "237bdc8e-6e4b-4f89-a9b7-dde1a936a854",
+      "completedAt": 1795764914754,
+      "output": "/home/user/-/video/hf-demo/renders/hf-demo_2026-11-27_07-34-55.mp4",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}
