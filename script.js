@@ -384,13 +384,26 @@ const SETS = [
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.save();
-    ctx.rotate(a0 + seg / 2);
+    const mid = a0 + seg / 2;
+    ctx.rotate(mid);
     ctx.fillStyle = colors[i % colors.length] === "#f4f0e4" || colors[i % colors.length] === "#6dbb4f" ? "#141a15" : "#ffffff";
-    ctx.font = "600 25px \"Golos Text\", sans-serif";
-    ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    const label = d.name.length > 18 ? d.name.slice(0, 17) + "…" : d.name;
-    ctx.fillText(label, R - 30, 0);
+    // текст между краем колеса и центральной кнопкой; на левой половине — не вверх ногами
+    const outer = R - 26, inner = R * 0.36, maxW = outer - inner;
+    const left = Math.cos(mid) < 0;
+    if (left) ctx.rotate(Math.PI);
+    ctx.textAlign = left ? "left" : "right";
+    const x = left ? -outer : outer;
+    let size = 24, lines = [d.name];
+    const fits = () => lines.every((l) => ctx.measureText(l).width <= maxW);
+    ctx.font = `600 ${size}px "Golos Text", sans-serif`;
+    if (!fits() && d.name.includes(" ")) {
+      const w = d.name.split(" "), cut = Math.ceil(w.length / 2);
+      lines = [w.slice(0, cut).join(" "), w.slice(cut).join(" ")];
+    }
+    while (!fits() && size > 14) { size -= 1; ctx.font = `600 ${size}px "Golos Text", sans-serif`; }
+    const lh = size * 1.1;
+    lines.forEach((l, k) => ctx.fillText(l, x, (k - (lines.length - 1) / 2) * lh));
     ctx.restore();
   });
   // орнаментальное кольцо
