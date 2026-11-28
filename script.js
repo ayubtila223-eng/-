@@ -370,7 +370,7 @@ const SETS = [
   const pool = MENU.filter((d) => ["main", "soup", "grill"].includes(d.cat));
   const items = [...pool].sort(() => Math.random() - .5).slice(0, 10);
   const n = items.length, seg = (Math.PI * 2) / n, R = canvas.width / 2;
-  const colors = ["#a3271f", "#f3e6cc", "#1d2340", "#f3e6cc", "#c98a1c", "#f3e6cc"];
+  const colors = ["#357a32", "#f4f0e4", "#141a15", "#f4f0e4", "#6dbb4f", "#f4f0e4"];
 
   ctx.translate(R, R);
   items.forEach((d, i) => {
@@ -386,7 +386,7 @@ const SETS = [
     ctx.stroke();
     ctx.save();
     ctx.rotate(a0 + seg / 2);
-    ctx.fillStyle = colors[i % colors.length] === "#f3e6cc" || colors[i % colors.length] === "#c98a1c" ? "#1d2340" : "#ffffff";
+    ctx.fillStyle = colors[i % colors.length] === "#f4f0e4" || colors[i % colors.length] === "#6dbb4f" ? "#141a15" : "#ffffff";
     ctx.font = "600 25px \"Golos Text\", sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -398,7 +398,7 @@ const SETS = [
   for (let i = 0; i < 60; i++) {
     ctx.save();
     ctx.rotate((i / 60) * Math.PI * 2);
-    ctx.fillStyle = i % 2 ? "#a3271f" : "#c98a1c";
+    ctx.fillStyle = i % 2 ? "#357a32" : "#6dbb4f";
     ctx.beginPath();
     ctx.arc(0, -(R - 12), 4, 0, Math.PI * 2);
     ctx.fill();
