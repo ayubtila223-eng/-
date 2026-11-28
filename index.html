@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,600;1,500;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4l12 22 24-6-6 24 22 12-22 12 6 24-24-6-12 22-12-22-24 6 6-24L4 50l22-12-6-24 24 6z' fill='%2334d27b'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="img/logo.png">
+  <link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4l12 22 24-6-6 24 22 12-22 12 6 24-24-6-12 22-12-22-24 6 6-24L4 50l22-12-6-24 24 6z' fill='%2334d27b'/%3E%3C/svg%3E">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -35,8 +36,7 @@
 
   <header class="nav">
     <a class="nav__logo" href="#top" aria-label="Ислом ата, на главную">
-      <span class="nav__logo-small">чайхана</span>
-      <span class="nav__logo-name">Ислом ата</span>
+      <img src="img/logo.png" alt="" width="652" height="612">
     </a>
     <nav class="nav__links" aria-label="Разделы сайта">
       <a href="#menu">Меню</a>
@@ -59,8 +59,8 @@
     <!-- HERO -->
     <section class="hero">
       <div class="hero__inner">
-        <p class="hero__kicker">Чайхана · кухня Кыргызстана и Средней Азии</p>
-        <h1 class="hero__title">Ислом <span>ата</span></h1>
+        <h1 class="hero__title"><img src="img/logo.png" alt="Чайхана «Ислом ата»" width="652" height="612"></h1>
+        <p class="hero__kicker">Кухня Кыргызстана и Средней Азии</p>
         <p class="hero__lead">Плов из казана, горячая самса и чай, который наливают наполовину, чтобы подливать снова. Две чайханы в Петербурге — приходите в гости.</p>
         <div class="hero__cta">
           <a class="btn btn--accent" href="#menu">Смотреть меню</a>
@@ -68,9 +68,9 @@
         </div>
       </div>
       <div class="hero__photos">
-        <figure class="ph ph--a"><img src="img/plov.jpg" alt="Плов с овощным салатом" width="640" height="640"><figcaption>Плов</figcaption></figure>
-        <figure class="ph ph--b"><img src="img/lagman.jpg" alt="Лагман с говядиной и овощами" width="640" height="640"><figcaption>Лагман</figcaption></figure>
-        <figure class="ph ph--c"><img src="img/manty.jpg" alt="Манты с зеленью" width="640" height="640"><figcaption>Манты</figcaption></figure>
+        <figure class="ph ph--a"><img src="img/dish/plov-tash.jpg" alt="Плов ташкентский" width="560" height="560"><figcaption>Плов ташкентский</figcaption></figure>
+        <figure class="ph ph--b"><img src="img/dish/lagman-uyg.jpg" alt="Уйгурский лагман" width="560" height="560"><figcaption>Уйгурский лагман</figcaption></figure>
+        <figure class="ph ph--c"><img src="img/dish/manty.jpg" alt="Манты из говядины" width="560" height="560"><figcaption>Манты из говядины</figcaption></figure>
       </div>
     </section>
 
@@ -81,10 +81,10 @@
         <p class="muted">Нажимайте «+» у блюд, которые хотите попробовать, — они соберутся в ваш список. В чайхане просто покажите его официанту. Доставки у нас нет: всё самое вкусное — горячим, прямо из казана, у нас в зале.</p>
       </div>
       <div class="tiles reveal" id="tiles">
-        <button class="tile" data-tile="soup"><img src="img/shurpa.jpg" alt="" width="640" height="640"><span>Первые блюда</span></button>
-        <button class="tile" data-tile="main"><img src="img/plov.jpg" alt="" width="640" height="640"><span>Вторые блюда</span></button>
-        <button class="tile" data-tile="grill"><img src="img/shashlyk.jpg" alt="" width="640" height="640"><span>Шашлыки</span></button>
-        <button class="tile" data-tile="salad"><img src="img/cezar.jpg" alt="" width="640" height="640"><span>Салаты</span></button>
+        <button class="tile" data-tile="soup"><img src="img/dish/shurpa-gov.jpg" alt="" width="560" height="560"><span>Первые блюда</span></button>
+        <button class="tile" data-tile="main"><img src="img/dish/plov-devzira.jpg" alt="" width="560" height="560"><span>Вторые блюда</span></button>
+        <button class="tile" data-tile="grill"><img src="img/dish/sh-govyadina.jpg" alt="" width="560" height="560"><span>Шашлыки</span></button>
+        <button class="tile" data-tile="salad"><img src="img/dish/cezar.jpg" alt="" width="560" height="560"><span>Салаты</span></button>
       </div>
       <div class="menu__controls reveal">
         <div class="tabs" id="tabs" role="group" aria-label="Разделы меню"></div>
@@ -192,8 +192,8 @@
           <a class="btn btn--accent" href="#visit">Адреса и телефоны</a>
         </div>
         <div class="about__photos reveal">
-          <img src="img/kazakh.jpg" alt="Мясо по-казахски с бульоном" width="640" height="640">
-          <img src="img/azia.jpg" alt="Салат «Азия» с кунжутом" width="640" height="640">
+          <img src="img/dish/kazakh.jpg" alt="Мясо по-казахски" width="560" height="560">
+          <img src="img/dish/zharkoe-kur.jpg" alt="Жаркое из курицы" width="560" height="560">
         </div>
       </div>
     </section>
@@ -246,7 +246,7 @@
   <footer class="footer">
     <div class="footer__grid">
       <div>
-        <p class="footer__name">Ислом ата</p>
+        <img class="footer__logo" src="img/logo.png" alt="Чайхана «Ислом ата»" width="652" height="612">
         <p class="footer__hi">Тамагыңыз таттуу болсун! — Приятного аппетита!</p>
       </div>
       <dl class="footer__info">

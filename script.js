@@ -82,6 +82,28 @@ const MENU = [
   { cat: "drinks", name: "Royal", price: 100 },
 ].map((d, i) => ({ ...d, id: i }));
 
+// Фото блюд со страниц меню чайханы (img/dish/*.jpg)
+const DISH_IMG = {
+  "Шурпа с говядиной": "shurpa-gov", "Шурпа с бараниной": "shurpa-bar", "Нохат шурпа": "nohat",
+  "Мясо по-казахски": "kazakh", "Мастава": "mastava", "Чучвара": "chuchvara",
+  "Куза димлама": "kuza-dimlama", "Куза шурпа": "kuza-shurpa", "Домашний лагман": "lagman-dom",
+  "Плов ташкентский": "plov-tash", "Плов девзира": "plov-devzira", "Лагман айрим сай": "lagman-airim",
+  "Жареный лагман": "lagman-zhar", "Уйгурский лагман": "lagman-uyg", "Манты из говядины": "manty",
+  "Жареные манты": "manty-zhar", "Урама": "urama", "Жаркое из курицы": "zharkoe-kur",
+  "Жаркое из баранины": "zharkoe-bar", "Жаркое из говядины": "zharkoe-gov",
+  "Жаровня из баранины": "zharovnya", "Баранина с овощами": "baranina-ovosh",
+  "Шашлык из баранины": "sh-baranina", "Шашлык из говядины": "sh-govyadina", "Корейка из баранины": "koreyka",
+  "Шашлык из печени": "pechen", "Крылышки": "krylyshki", "Люля-кебаб": "lyulya",
+  "Цезарь с курицей": "cezar", "Нежность": "nezhnost", "Оливье": "olivie", "Азия": "azia",
+  "Мясной острый": "myasnoy", "Овощная грядка": "ovosh", "Греческий": "grecheskiy",
+  "Гнездо кукушки": "gnezdo", "Солёное ассорти": "soleniy", "Шакароб": "shakarob",
+  "Сузьма": "suzma", "Ачик-чучук": "achik", "Самса": "samsa", "Лепёшка": "lepeshka",
+  "Лепёшка с курдюком": "lepeshka-kurd", "Чизкейк классический": "cheese", "Чизкейк шоколадный": "cheese-choc",
+  "Торт": "tort", "Пахлава": "pahlava", "RC Cola 1,5 л": "rc15", "RC Cola 1 л": "rc1", "RC Cola 0,5 л": "rc05",
+  "Мохито": "cans", "Flash": "cans", "Nitrix": "cans", "Gorilla": "cans", "Royal": "cans",
+};
+MENU.forEach((d) => { if (DISH_IMG[d.name]) d.img = `img/dish/${DISH_IMG[d.name]}.jpg`; });
+
 const catOf = (id) => CATEGORIES.find((c) => c.id === id);
 const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
 const $ = (s) => document.querySelector(s);
@@ -89,12 +111,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ============ ГАЛЕРЕЯ ============ */
 const PHOTOS = [
-  ["plov", "Плов из казана"], ["lagman", "Лагман"], ["shurpa", "Шорпо"], ["manty", "Манты"],
-  ["shashlyk", "Шашлык на углях"], ["kazakh", "Мясо по-казахски"], ["cezar", "Цезарь с курицей"], ["azia", "Салат «Азия»"],
+  ["plov-tash", "Плов ташкентский"], ["lagman-zhar", "Жареный лагман"], ["kuza-dimlama", "Куза димлама"], ["manty-zhar", "Жареные манты"],
+  ["zharovnya", "Жаровня из баранины"], ["koreyka", "Корейка из баранины"], ["grecheskiy", "Салат «Греческий»"], ["chuchvara", "Чучвара"],
 ];
 (function gallery() {
   $("#galleryGrid").innerHTML = PHOTOS.map(([f, t]) =>
-    `<figure class="ph reveal"><img src="img/${f}.jpg" alt="${t}" width="640" height="640" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
+    `<figure class="ph reveal"><img src="img/dish/${f}.jpg" alt="${t}" width="560" height="560" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
 })();
 
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
@@ -240,10 +262,12 @@ function renderMenu() {
   if (!items.length) empty.textContent = `По запросу «${query}» ничего не нашлось. Проверьте написание или позвоните нам — спросим у повара.`;
   $("#grid").innerHTML = items.map((d, i) => {
     const c = catOf(d.cat);
-    return `<article class="dish" data-id="${d.id}" style="--c1:${c.c1};--c2:${c.c2};--r:${(d.id * 37) % 360}deg;animation-delay:${Math.min(i, 12) * 35}ms">
-      <div class="dish__art" aria-hidden="true"></div>
-      <div>
-        <div class="dish__glyph" aria-hidden="true">${d.name[0]}</div>
+    return `<article class="dish${d.img ? " dish--photo" : ""}" data-id="${d.id}" style="--c1:${c.c1};--c2:${c.c2};animation-delay:${Math.min(i, 12) * 35}ms">
+      ${d.img
+        ? `<img class="dish__img" src="${d.img}" alt="${d.name}" width="560" height="560" loading="lazy">`
+        : `<div class="dish__art" aria-hidden="true"></div>`}
+      <div class="dish__body">
+        ${d.img ? "" : `<div class="dish__glyph" aria-hidden="true">${d.name[0]}</div>`}
         <div class="dish__cat">${c.name}${d.hit ? " · хит" : ""}</div>
         <h3 class="dish__name">${d.name}</h3>
         ${d.note ? `<p class="dish__note">${d.note}</p>` : ""}
