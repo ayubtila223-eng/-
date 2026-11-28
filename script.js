@@ -116,14 +116,12 @@ const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ============ ГАЛЕРЕЯ ============ */
-const PHOTOS = [
-  ["mains-01c", "Жареный лагман"], ["soups-08c", "Куза димлама"], ["mains-05c", "Жареные манты"], ["mains-10c", "Жаровня из баранины"],
-  ["grill-03c", "Корейка из баранины"], ["salads-08c", "Салат «Греческий»"], ["soups-06c", "Чучвара"], ["mains-16c", "Казан кебаб"],
-];
-(function gallery() {
-  $("#galleryGrid").innerHTML = PHOTOS.map(([f, t]) =>
-    `<figure class="ph reveal"><img src="img/menu/${f}.jpg" alt="${t}" width="560" height="560" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
+/* ============ ДАСТАРХАН: тарелки по кругу ============ */
+(function ring() {
+  const plates = ["mains-03c", "drinks-01c", "mains-06c", "grill-01c", "soups-02c", "salads-10c", "dessert-04b", "mains-02c"];
+  $("#ring").innerHTML = plates.map((f, i) =>
+    `<div class="plate-slot" style="--a:${i * (360 / plates.length)}deg"><img src="img/menu/${f}.jpg" alt="" width="560" height="560"></div>`).join("")
+    + `<div class="plate-slot plate-slot--tea" style="--a:${360 / plates.length / 2}deg"><span class="piala"></span></div>`;
 })();
 
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
@@ -250,42 +248,36 @@ $("#tabs").addEventListener("click", (e) => {
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", t === b));
   renderMenu();
 });
-$("#tiles").addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tile]");
-  if (!t) return;
-  const tab = document.querySelector(`.tab[data-cat="${t.dataset.tile}"]`);
-  if (tab) tab.click();
-  $("#tabs").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-});
 $("#search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
 
+function rowHtml(d) {
+  const pic = d.img
+    ? `<img class="row__plate" src="${d.img}" alt="" width="560" height="560" loading="lazy">`
+    : `<span class="row__plate row__plate--none" aria-hidden="true">${d.name[0]}</span>`;
+  return `<li class="dish row" data-id="${d.id}">
+    ${pic}
+    <span class="row__name">${d.name}${d.hit ? ' <i class="row__hit">хит</i>' : ""}${d.note ? `<small>${d.note}</small>` : ""}</span>
+    <span class="row__dots" aria-hidden="true"></span>
+    <span class="row__price">${rub(d.price)}</span>
+    <span class="row__act">
+      <button class="add" data-add="${d.id}" aria-label="Добавить ${d.name}">+</button>
+      <span class="qty"><button data-dec="${d.id}" aria-label="Убрать одну порцию: ${d.name}">−</button><b aria-live="polite">0</b><button data-inc="${d.id}" aria-label="Добавить ещё порцию: ${d.name}">+</button></span>
+    </span>
+  </li>`;
+}
+
 function renderMenu() {
-  // при поиске ищем по всему меню, а не только в выбранном разделе
   const items = MENU.filter((d) => query
     ? d.name.toLowerCase().includes(query)
     : activeCat === "all" || (activeCat === "hit" ? d.hit : d.cat === activeCat));
   const empty = $("#empty");
   empty.hidden = items.length > 0;
   if (!items.length) empty.textContent = `По запросу «${query}» ничего не нашлось. Проверьте написание или позвоните нам — спросим у повара.`;
-  $("#grid").innerHTML = items.map((d, i) => {
-    const c = catOf(d.cat);
-    return `<article class="dish${d.img ? " dish--photo" : ""}" data-id="${d.id}" style="--c1:${c.c1};--c2:${c.c2};animation-delay:${Math.min(i, 12) * 35}ms">
-      ${d.img
-        ? `<img class="dish__img" src="${d.img}" alt="${d.name}" width="560" height="560" loading="lazy">`
-        : `<div class="dish__art" aria-hidden="true"></div>`}
-      <div class="dish__body">
-        ${d.img ? "" : `<div class="dish__glyph" aria-hidden="true">${d.name[0]}</div>`}
-        <div class="dish__cat">${c.name}${d.hit ? " · хит" : ""}</div>
-        <h3 class="dish__name">${d.name}</h3>
-        ${d.note ? `<p class="dish__note">${d.note}</p>` : ""}
-      </div>
-      <div class="dish__foot">
-        <span class="dish__price">${rub(d.price)}</span>
-        <button class="add" data-add="${d.id}" aria-label="Добавить ${d.name}">+</button>
-        <div class="qty"><button data-dec="${d.id}" aria-label="Убрать одну порцию: ${d.name}">−</button><b aria-live="polite">0</b><button data-inc="${d.id}" aria-label="Добавить ещё порцию: ${d.name}">+</button></div>
-      </div>
-    </article>`;
-  }).join("");
+  const groups = CATEGORIES.filter((c) => c.c1).map((c) => [c, items.filter((d) => d.cat === c.id)]).filter(([, l]) => l.length);
+  $("#grid").innerHTML = groups.map(([c, list]) => `<section class="board__group">
+      <h3 class="board__title">${c.name}</h3>
+      <ul class="board__list">${list.map(rowHtml).join("")}</ul>
+    </section>`).join("");
   syncCards();
 }
 
@@ -294,22 +286,6 @@ function syncCards() {
     const q = cart[card.dataset.id] || 0;
     card.classList.toggle("in-cart", q > 0);
     card.querySelector(".qty b").textContent = q;
-  });
-}
-
-// 3D-наклон карточек
-if (!reduceMotion && matchMedia("(hover: hover)").matches) {
-  $("#grid").addEventListener("pointermove", (e) => {
-    const card = e.target.closest(".dish");
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - .5;
-    const y = (e.clientY - r.top) / r.height - .5;
-    card.style.transform = `perspective(700px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
-  });
-  $("#grid").addEventListener("pointerout", (e) => {
-    const card = e.target.closest(".dish");
-    if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
   });
 }
 
@@ -394,7 +370,7 @@ const SETS = [
   const pool = MENU.filter((d) => ["main", "soup", "grill"].includes(d.cat));
   const items = [...pool].sort(() => Math.random() - .5).slice(0, 10);
   const n = items.length, seg = (Math.PI * 2) / n, R = canvas.width / 2;
-  const colors = ["#b4472c", "#f7f2ea", "#1f5a40", "#f7f2ea", "#8a5a2b", "#f7f2ea"];
+  const colors = ["#a3271f", "#f3e6cc", "#1d2340", "#f3e6cc", "#c98a1c", "#f3e6cc"];
 
   ctx.translate(R, R);
   items.forEach((d, i) => {
@@ -410,8 +386,8 @@ const SETS = [
     ctx.stroke();
     ctx.save();
     ctx.rotate(a0 + seg / 2);
-    ctx.fillStyle = colors[i % colors.length] === "#f7f2ea" ? "#1d1813" : "#ffffff";
-    ctx.font = "600 26px Montserrat, sans-serif";
+    ctx.fillStyle = colors[i % colors.length] === "#f3e6cc" || colors[i % colors.length] === "#c98a1c" ? "#1d2340" : "#ffffff";
+    ctx.font = "600 25px \"Golos Text\", sans-serif";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     const label = d.name.length > 18 ? d.name.slice(0, 17) + "…" : d.name;
@@ -422,7 +398,7 @@ const SETS = [
   for (let i = 0; i < 60; i++) {
     ctx.save();
     ctx.rotate((i / 60) * Math.PI * 2);
-    ctx.fillStyle = i % 2 ? "#b4472c" : "#1f5a40";
+    ctx.fillStyle = i % 2 ? "#a3271f" : "#c98a1c";
     ctx.beginPath();
     ctx.arc(0, -(R - 12), 4, 0, Math.PI * 2);
     ctx.fill();
@@ -453,14 +429,7 @@ const SETS = [
 })();
 
 /* ============ ЭФФЕКТЫ ============ */
-const glow = $(".cursor-glow");
-addEventListener("pointermove", (e) => {
-  glow.style.setProperty("--x", e.clientX + "px");
-  glow.style.setProperty("--y", e.clientY + "px");
-}, { passive: true });
-addEventListener("scroll", () => {
-  document.documentElement.style.setProperty("--scroll", scrollY);
-}, { passive: true });
+
 
 const io = new IntersectionObserver((entries) => {
   entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
