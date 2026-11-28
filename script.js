@@ -36,6 +36,12 @@ const MENU = [
   { cat: "main", name: "Жаркое из говядины", price: 550 },
   { cat: "main", name: "Жаровня из баранины", price: 600, hit: true },
   { cat: "main", name: "Баранина с овощами", price: 600 },
+  { cat: "main", name: "Лангет", price: 600, note: "говядина с картофелем фри" },
+  { cat: "main", name: "Аччык-гошт", price: 550, note: "острая говядина" },
+  { cat: "main", name: "Казан кебаб", price: 630 },
+  { cat: "main", name: "Бифштекс", price: 380 },
+  { cat: "main", name: "Гуляш", price: 380 },
+  { cat: "main", name: "Ган-фан", price: 320, note: "рис с жареным мясом и овощами" },
   // Шашлыки
   { cat: "grill", name: "Шашлык из баранины", price: 350 },
   { cat: "grill", name: "Шашлык из говядины", price: 350 },
@@ -82,27 +88,28 @@ const MENU = [
   { cat: "drinks", name: "Royal", price: 100 },
 ].map((d, i) => ({ ...d, id: i }));
 
-// Фото блюд со страниц меню чайханы (img/dish/*.jpg)
+// Фото блюд из онлайн-меню чайханы (img/menu/*.jpg)
 const DISH_IMG = {
-  "Шурпа с говядиной": "shurpa-gov", "Шурпа с бараниной": "shurpa-bar", "Нохат шурпа": "nohat",
-  "Мясо по-казахски": "kazakh", "Мастава": "mastava", "Чучвара": "chuchvara",
-  "Куза димлама": "kuza-dimlama", "Куза шурпа": "kuza-shurpa", "Домашний лагман": "lagman-dom",
-  "Плов ташкентский": "plov-tash", "Плов девзира": "plov-devzira", "Лагман айрим сай": "lagman-airim",
-  "Жареный лагман": "lagman-zhar", "Уйгурский лагман": "lagman-uyg", "Манты из говядины": "manty",
-  "Жареные манты": "manty-zhar", "Урама": "urama", "Жаркое из курицы": "zharkoe-kur",
-  "Жаркое из баранины": "zharkoe-bar", "Жаркое из говядины": "zharkoe-gov",
-  "Жаровня из баранины": "zharovnya", "Баранина с овощами": "baranina-ovosh",
-  "Шашлык из баранины": "sh-baranina", "Шашлык из говядины": "sh-govyadina", "Корейка из баранины": "koreyka",
-  "Шашлык из печени": "pechen", "Крылышки": "krylyshki", "Люля-кебаб": "lyulya",
-  "Цезарь с курицей": "cezar", "Нежность": "nezhnost", "Оливье": "olivie", "Азия": "azia",
-  "Мясной острый": "myasnoy", "Овощная грядка": "ovosh", "Греческий": "grecheskiy",
-  "Гнездо кукушки": "gnezdo", "Солёное ассорти": "soleniy", "Шакароб": "shakarob",
-  "Сузьма": "suzma", "Ачик-чучук": "achik", "Самса": "samsa", "Лепёшка": "lepeshka",
-  "Лепёшка с курдюком": "lepeshka-kurd", "Чизкейк классический": "cheese", "Чизкейк шоколадный": "cheese-choc",
-  "Торт": "tort", "Пахлава": "pahlava", "RC Cola 1,5 л": "rc15", "RC Cola 1 л": "rc1", "RC Cola 0,5 л": "rc05",
-  "Мохито": "cans", "Flash": "cans", "Nitrix": "cans", "Gorilla": "cans", "Royal": "cans",
+  "Шурпа с бараниной": "soups-01c", "Шурпа с говядиной": "soups-02c", "Нохат шурпа": "soups-03c",
+  "Мастава": "soups-04c", "Мясо по-казахски": "soups-05c", "Чучвара": "soups-06c",
+  "Куза шурпа": "soups-07c", "Куза димлама": "soups-08c", "Домашний лагман": "soups-09c",
+  "Жареный лагман": "mains-01c", "Лагман айрим сай": "mains-02c", "Уйгурский лагман": "mains-03c",
+  "Урама": "mains-04c", "Жареные манты": "mains-05c", "Манты из говядины": "mains-06c",
+  "Жаркое из курицы": "mains-07c", "Жаркое из баранины": "mains-08c", "Жаркое из говядины": "mains-09c",
+  "Жаровня из баранины": "mains-10c", "Баранина с овощами": "mains-11c",
+  "Плов ташкентский": "mains-12c", "Плов девзира": "mains-13c",
+  "Лангет": "mains-14c", "Аччык-гошт": "mains-15c", "Казан кебаб": "mains-16c",
+  "Бифштекс": "mains-17c", "Гуляш": "mains-18c", "Ган-фан": "mains-19c",
+  "Шашлык из баранины": "grill-01c", "Шашлык из говядины": "grill-02c", "Корейка из баранины": "grill-03c",
+  "Шашлык из печени": "grill-04c", "Крылышки": "grill-05c", "Люля-кебаб": "grill-06c",
+  "Мясной острый": "salads-01c", "Овощная грядка": "salads-02c", "Азия": "salads-03c",
+  "Нежность": "salads-04c", "Цезарь с курицей": "salads-05c", "Оливье": "salads-06c",
+  "Гнездо кукушки": "salads-07c", "Греческий": "salads-08c", "Солёное ассорти": "salads-09c",
+  "Ачик-чучук": "salads-10c", "Шакароб": "salads-11c", "Сузьма": "salads-12c",
+  "Чизкейк классический": "dessert-01c", "Чизкейк шоколадный": "dessert-02c", "Торт": "dessert-03c",
+  "Пахлава": "dessert-04b", "Самса": "drinks-01c",
 };
-MENU.forEach((d) => { if (DISH_IMG[d.name]) d.img = `img/dish/${DISH_IMG[d.name]}.jpg`; });
+MENU.forEach((d) => { if (DISH_IMG[d.name]) d.img = `img/menu/${DISH_IMG[d.name]}.jpg`; });
 
 const catOf = (id) => CATEGORIES.find((c) => c.id === id);
 const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
@@ -111,12 +118,12 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ============ ГАЛЕРЕЯ ============ */
 const PHOTOS = [
-  ["plov-tash", "Плов ташкентский"], ["lagman-zhar", "Жареный лагман"], ["kuza-dimlama", "Куза димлама"], ["manty-zhar", "Жареные манты"],
-  ["zharovnya", "Жаровня из баранины"], ["koreyka", "Корейка из баранины"], ["grecheskiy", "Салат «Греческий»"], ["chuchvara", "Чучвара"],
+  ["mains-01c", "Жареный лагман"], ["soups-08c", "Куза димлама"], ["mains-05c", "Жареные манты"], ["mains-10c", "Жаровня из баранины"],
+  ["grill-03c", "Корейка из баранины"], ["salads-08c", "Салат «Греческий»"], ["soups-06c", "Чучвара"], ["mains-16c", "Казан кебаб"],
 ];
 (function gallery() {
   $("#galleryGrid").innerHTML = PHOTOS.map(([f, t]) =>
-    `<figure class="ph reveal"><img src="img/dish/${f}.jpg" alt="${t}" width="560" height="560" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
+    `<figure class="ph reveal"><img src="img/menu/${f}.jpg" alt="${t}" width="560" height="560" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
 })();
 
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
