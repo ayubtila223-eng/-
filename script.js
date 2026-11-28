@@ -120,8 +120,7 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 (function ring() {
   const plates = ["mains-03c", "drinks-01c", "mains-06c", "grill-01c", "soups-02c", "salads-10c", "dessert-04b", "mains-02c"];
   $("#ring").innerHTML = plates.map((f, i) =>
-    `<div class="plate-slot" style="--a:${i * (360 / plates.length)}deg"><img src="img/menu/${f}.jpg" alt="" width="560" height="560"></div>`).join("")
-    + `<div class="plate-slot plate-slot--tea" style="--a:${360 / plates.length / 2}deg"><span class="piala"></span></div>`;
+    `<div class="plate-slot" style="--a:${i * (360 / plates.length)}deg"><img src="img/menu/${f}.jpg" alt="" width="560" height="560"></div>`).join("");
 })();
 
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
