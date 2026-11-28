@@ -289,17 +289,47 @@ function syncCards() {
 }
 
 /* ============ СТОЛ ПОД СЛУЧАЙ ============ */
-const SETS = [
-  { name: "Быстрый обед", who: "1 гость",
-    items: [["Лагман айрим сай", 1], ["Самса", 1], ["Зелёный чай", 1]] },
-  { name: "Семейный ужин", who: "4 гостя",
-    items: [["Плов ташкентский", 2], ["Манты из говядины", 1], ["Шурпа с бараниной", 1], ["Ачик-чучук", 1], ["Лепёшка", 2], ["Чай с чабрецом", 2]] },
-  { name: "Встреча с друзьями", who: "4–6 гостей",
-    items: [["Шашлык из баранины", 2], ["Корейка из баранины", 1], ["Люля-кебаб", 2], ["Крылышки", 1], ["Овощная грядка", 1], ["Лепёшка", 3], ["RC Cola 1,5 л", 2]] },
-  { name: "Чай и сладкое", who: "2 гостя",
-    items: [["Пахлава", 2], ["Чизкейк классический", 1], ["Лимонный чай", 2]] },
-];
+/* Наборы и колесо меняются каждый день: случайность зависит от сегодняшней даты */
+const TODAY = new Date();
+function dayRandom(salt) {
+  let t = TODAY.getFullYear() * 10000 + (TODAY.getMonth() + 1) * 100 + TODAY.getDate() + salt * 7919;
+  return () => { t |= 0; t = (t + 0x6D2B79F5) | 0; let r = Math.imul(t ^ (t >>> 15), 1 | t); r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r; return ((r ^ (r >>> 14)) >>> 0) / 4294967296; };
+}
+function dayShuffle(list, salt) {
+  const rnd = dayRandom(salt), a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const pool = (f) => MENU.filter(f).map((d) => d.name);
+const TEA = pool((d) => /чай/i.test(d.name));
+const SOUPS = pool((d) => d.cat === "soup");
+const MAINS = pool((d) => d.cat === "main");
+const GRILL = pool((d) => d.cat === "grill");
+const SALADS = pool((d) => d.cat === "salad");
+const SWEETS = pool((d) => d.cat === "dessert");
+const pick = (list, n, salt) => dayShuffle(list, salt).slice(0, n);
+const SETS = (() => {
+  const [tea1] = pick(TEA, 1, 1), [tea2] = pick(TEA, 1, 2), [tea3] = pick(TEA, 1, 3);
+  const [soupA] = pick(SOUPS, 1, 4), [soupB] = pick(SOUPS, 1, 5);
+  const [mainA, mainB] = pick(MAINS, 2, 6);
+  const [g1, g2, g3] = pick(GRILL, 3, 7);
+  const [salA] = pick(SALADS, 1, 8), [salB] = pick(SALADS, 1, 9);
+  const [sw1, sw2] = pick(SWEETS, 2, 10);
+  return [
+    { name: "Быстрый обед", who: "1 гость", items: [[soupA, 1], ["Самса", 1], [tea1, 1]] },
+    { name: "Семейный ужин", who: "4 гостя", items: [[mainA, 2], [mainB, 1], [soupB, 1], [salA, 1], ["Лепёшка", 2], [tea2, 2]] },
+    { name: "Встреча с друзьями", who: "4–6 гостей", items: [[g1, 2], [g2, 1], [g3, 2], [salB, 1], ["Лепёшка", 3], ["RC Cola 1,5 л", 2]] },
+    { name: "Чай и сладкое", who: "2 гостя", items: [[sw1, 2], [sw2, 1], [tea3, 2]] },
+  ];
+})();
 (function sets() {
+  const head = document.querySelector("#sets .section__head");
+  if (head) {
+    const note = document.createElement("p");
+    note.className = "sets__today";
+    note.textContent = `Наборы на ${TODAY.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} — завтра будут другие.`;
+    head.appendChild(note);
+  }
   const byName = (n) => MENU.find((d) => d.name === n);
   const guests = (w) => parseInt(w, 10) || 1;
   $("#setsGrid").innerHTML = SETS.map((set, i) => {
@@ -367,7 +397,7 @@ const SETS = [
 (function wheel() {
   const canvas = $("#wheelCanvas"), ctx = canvas.getContext("2d");
   const pool = MENU.filter((d) => ["main", "soup", "grill"].includes(d.cat));
-  const items = [...pool].sort(() => Math.random() - .5).slice(0, 10);
+  const items = dayShuffle(pool, 11).slice(0, 10); // свой набор блюд на каждый день
   const n = items.length, seg = (Math.PI * 2) / n, R = canvas.width / 2;
   const colors = ["#357a32", "#f4f0e4", "#141a15", "#f4f0e4", "#6dbb4f", "#f4f0e4"];
 

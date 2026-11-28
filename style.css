@@ -137,6 +137,8 @@ h2 { font-family: var(--serif); font-weight: 700; font-size: clamp(2rem, 4.2vw, 
 .set__foot b { font-size: 1.5rem; font-weight: 600; display: block; line-height: 1.1; }
 .set__foot small { color: var(--muted); }
 
+.sets__today { margin-top: 10px; font-weight: 600; color: var(--accent); }
+
 /* RITUAL */
 .ritual { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .ritual__text > p { color: var(--muted); font-size: 1.02rem; }
