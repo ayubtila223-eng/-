@@ -1,5 +1,5 @@
 // Renders scene.html frame-by-frame and pipes JPEG frames into ffmpeg.
-// Usage: node render.js [out.mp4] [--preview t1,t2,...]
+// Usage: node render.js [out.mp4] [--scene file.html] [--size WxH] [--preview t1,t2,...]
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -9,9 +9,13 @@ const path = require('path');
   const out = args.find(a => a.endsWith('.mp4')) || 'dog_and_goats.mp4';
   const prevIdx = args.indexOf('--preview');
   const fps = 30;
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  await page.goto('file://' + path.join(__dirname, 'scene.html'));
+  const sceneArg = args.indexOf('--scene'), sizeArg = args.indexOf('--size');
+  const scene = sceneArg >= 0 ? args[sceneArg + 1] : 'scene.html';
+  const [vw, vh] = (sizeArg >= 0 ? args[sizeArg + 1] : '1280x720').split('x').map(Number);
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
+  const page = await browser.newPage({ viewport: { width: vw, height: vh } });
+  await page.goto('file://' + path.join(__dirname, scene));
+  await page.evaluate(() => window.ready);
   const dur = await page.evaluate(() => window.DUR);
 
   if (prevIdx >= 0) {
