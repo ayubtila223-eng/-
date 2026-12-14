@@ -75,7 +75,7 @@ export const RoomBack: React.FC<{ frame: number; analogClock?: boolean }> = ({ f
         <rect x="392" y="520" width="410" height="560" fill="#0b1030" opacity="0.35" />
       </g>
 
-      {/* wall clock showing 3:00 */}
+      {/* wall clock showing 3:07 */}
       <g transform="translate(205 330)" opacity={analogClock ? 1 : 0}>
         <circle r="78" fill="#3a2c45" stroke={OL} strokeWidth="7" />
         <circle r="62" fill="#d8dcea" stroke={OL} strokeWidth="5" />
@@ -83,8 +83,8 @@ export const RoomBack: React.FC<{ frame: number; analogClock?: boolean }> = ({ f
         {new Array(12).fill(0).map((_, i) => (
           <line key={i} x1="0" y1="-52" x2="0" y2="-44" stroke={OL} strokeWidth="4" transform={`rotate(${i * 30})`} />
         ))}
-        <line x1="0" y1="0" x2="0" y2="-46" stroke={OL} strokeWidth="6" strokeLinecap="round" />
-        <line x1="0" y1="0" x2="32" y2="0" stroke={OL} strokeWidth="8" strokeLinecap="round" />
+        <line x1="0" y1="0" x2="0" y2="-46" stroke={OL} strokeWidth="6" strokeLinecap="round" transform="rotate(42)" />
+        <line x1="0" y1="0" x2="0" y2="-32" stroke={OL} strokeWidth="8" strokeLinecap="round" transform="rotate(93.5)" />
         <line x1="0" y1="8" x2="0" y2="-50" stroke="#a33" strokeWidth="2.5" transform={`rotate(${Math.floor(sec / 6) * 6})`} />
         <circle r="6" fill={OL} />
       </g>
