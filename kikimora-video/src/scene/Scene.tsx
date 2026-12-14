@@ -1,11 +1,8 @@
-import { loadFont } from "@remotion/fonts";
+import { fontFamily } from "../fonts";
 import { AbsoluteFill, Audio, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { BedroomStage } from "./BedroomStage";
 import { OL, T } from "./theme";
 
-// Neucha (SIL OFL) bundled locally so rendering works offline.
-const fontFamily = "Neucha";
-loadFont({ family: fontFamily, url: staticFile("fonts/neucha-cyrillic.woff2"), weight: "400" });
 const c = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const LINES = [

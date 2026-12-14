@@ -68,3 +68,44 @@ grit = lp_var(rng.standard_normal(len(tt)), 3000) * 0.3 * (0.5 + 0.5 * np.sin(2 
 low = 0.5 * np.sin(2 * np.pi * 55 * tt)
 save("tension.wav", (tone * 0.35 + grit + low) * env(len(tt), 1.5, 0.8), 0.6)
 print("ok")
+
+# heartbeat: lub-dub, speeding up from ~70 to ~110 bpm
+d = 5.2; tt = t(d); hb = np.zeros(len(tt)); pos = 0.2
+while pos < d - 0.3:
+    bpm = np.interp(pos, [0, d], [70, 112])
+    for off, amp in [(0, 1.0), (0.16, 0.7)]:
+        s = int((pos + off) * SR); n = int(0.18 * SR); bt = np.arange(n) / SR
+        f = np.interp(bt, [0, 0.18], [70, 38])
+        beat = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-bt * 22) * amp
+        e = min(len(hb), s + n); hb[s:e] += beat[: e - s]
+    pos += 60 / bpm
+save("heartbeat.wav", hb)
+
+# riser: detuned rising tones + filtered noise swell
+d = 5.2; tt = t(d)
+f = np.interp(tt, [0, d], [80, 240]) * (1 + 0.15 * (tt / d) ** 3)
+r = sum(np.sin(2 * np.pi * np.cumsum(f * m) / SR) for m in (1, 1.012, 1.5, 2.03))
+nz = lp_var(rng.standard_normal(len(tt)), np.interp(tt, [0, d], [300, 4000]))
+save("riser.wav", (r * 0.25 + nz * 0.8) * (tt / d) ** 1.5 * env(len(tt), 0.2, 0.15))
+print("ok2")
+
+# morning: soft warm room tone + sparrow chirps
+d = 5.5; tt = t(d)
+m = lp_var(rng.standard_normal(len(tt)), 180) * 0.6
+for k in range(14):
+    st = rng.uniform(0.2, d - 0.5)
+    for j in range(int(rng.integers(2, 5))):
+        s = int((st + j * 0.11) * SR); n = int(0.07 * SR); ct = np.arange(n) / SR
+        f0 = rng.uniform(3200, 4600)
+        f = f0 + np.sin(np.pi * ct / 0.07) * rng.uniform(600, 1400)
+        chirp = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * ct / 0.07) ** 2 * 0.35
+        e = min(len(m), s + n); m[s:e] += chirp[: e - s]
+pad = sum(a * np.sin(2 * np.pi * fr * tt) for fr, a in [(261.6, .2), (329.6, .15), (392, .12)])
+save("morning.wav", (m + pad * 0.5) * env(len(tt), 0.8, 0.8), 0.6)
+
+# phew: relieved exhale
+d = 1.0; tt = t(d)
+nz = rng.standard_normal(len(tt))
+ph = (lp_var(nz, 1400) - lp_var(nz, 300)) * np.sin(np.pi * tt / d) ** 1.2 * np.exp(-tt * 1.2)
+save("phew.wav", ph, 0.7)
+print("ok3")

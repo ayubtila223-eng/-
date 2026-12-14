@@ -36,7 +36,7 @@ export const PeekingEyes: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-type Pose = "leap" | "spin" | "hips";
+export type Pose = "leap" | "spin" | "hips";
 
 /** Domovoi: cat-sized old man, grey beard, red belted shirt, bast shoes. Origin = feet. */
 export const DomovoiFigure: React.FC<{ frame: number; pose: Pose; wink?: boolean }> = ({ frame, pose, wink }) => {

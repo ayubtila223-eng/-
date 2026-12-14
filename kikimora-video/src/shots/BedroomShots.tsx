@@ -79,3 +79,49 @@ export const KikimoraFingers: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/* ── Shot 8: two amber eyes in the dark behind the stove, small silhouette ─ */
+export const EYES_DURATION = 120;
+export const StoveEyes: React.FC = () => {
+  const frame = useCurrentFrame();
+  const zoom = interpolate(frame, [0, EYES_DURATION], [2.6, 3.1], { easing: ease });
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#05060d" }}>
+      <Camera fx={790} fy={interpolate(frame, [0, EYES_DURATION], [930, 900], { easing: ease })} zoom={zoom}>
+        <BedroomStage t={frame} kid={200} kiki={null} dom={interpolate(frame, [0, EYES_DURATION], [214, 254])} door={140} wheel={false} silhouette />
+      </Camera>
+      <AbsoluteFill style={{ background: "#020414", opacity: 0.3 }} />
+      <Vignette strength={0.95} at="45% 50%" />
+      <Fades frame={frame} dur={EYES_DURATION} />
+      <Audio src={staticFile("ambience.wav")} volume={0.5} />
+      <Sequence from={6}>
+        <Audio src={staticFile("sting.wav")} volume={0.8} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+/* ── Shot 12: morning — the kid sits up, relieved, sweat drop, sunlight ─── */
+export const MORNING_KID_DURATION = 150;
+export const MorningKid: React.FC = () => {
+  const frame = useCurrentFrame();
+  const zoom = interpolate(frame, [0, MORNING_KID_DURATION], [1.45, 1.6], { easing: ease });
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#f6e2bd" }}>
+      <AbsoluteFill style={{ filter: "brightness(1.3) saturate(1.15) sepia(0.12)" }}>
+        <Camera fx={interpolate(frame, [0, MORNING_KID_DURATION], [690, 720])} fy={1130} zoom={zoom}>
+          <BedroomStage t={frame} kid={frame} kiki={null} dom={null} door={0} analogClock={false} digitalClock clockTime="8:15" wheel={false} morning kidSitting />
+          {/* warm sunbeam from the window onto the bed */}
+          <path d="M410 440 L690 440 L1000 1500 L560 1500 Z" fill="#ffe7a8" opacity="0.22" style={{ mixBlendMode: "screen" }} />
+        </Camera>
+      </AbsoluteFill>
+      <AbsoluteFill style={{ background: "#ffb860", opacity: 0.16, mixBlendMode: "soft-light" }} />
+      <Vignette strength={0.35} />
+      <Fades frame={frame} dur={MORNING_KID_DURATION} />
+      <Audio src={staticFile("morning.wav")} volume={0.7} />
+      <Sequence from={32}>
+        <Audio src={staticFile("phew.wav")} volume={0.8} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};

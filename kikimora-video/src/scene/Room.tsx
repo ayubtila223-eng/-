@@ -13,7 +13,7 @@ const Stars: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 /** Back wall, ceiling, floor, window with moon, wall clock, rug on the wall. */
-export const RoomBack: React.FC<{ frame: number; analogClock?: boolean }> = ({ frame, analogClock = true }) => {
+export const RoomBack: React.FC<{ frame: number; analogClock?: boolean; morning?: boolean }> = ({ frame, analogClock = true, morning = false }) => {
   const sec = (frame / 30) * 6; // seconds hand degrees
   return (
     <g>
@@ -50,13 +50,30 @@ export const RoomBack: React.FC<{ frame: number; analogClock?: boolean }> = ({ f
       <rect x="0" y="0" width="1080" height="1920" fill="url(#wall)" />
       <rect x="0" y="80" width="1080" height="1480" fill="url(#wallpaper)" />
 
-      {/* window with moon */}
-      <rect x="410" y="120" width="280" height="320" fill="#0a1331" />
-      <Stars frame={frame} />
-      <circle cx="590" cy="215" r="150" fill="url(#moonGlow)" />
-      <circle cx="590" cy="215" r="52" fill="#f6f1d2" stroke={OL} strokeWidth="5" />
-      <circle cx="575" cy="205" r="10" fill="#ddd6b4" />
-      <circle cx="605" cy="232" r="7" fill="#ddd6b4" />
+      {/* window: moon at night, low winter sun in the morning */}
+      {morning ? (
+        <>
+          <defs>
+            <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#9fd0ff" />
+              <stop offset="1" stopColor="#ffe2b0" />
+            </linearGradient>
+          </defs>
+          <rect x="410" y="120" width="280" height="320" fill="url(#dawn)" />
+          <circle cx="470" cy="380" r="120" fill="#fff3c4" opacity="0.6" />
+          <circle cx="470" cy="380" r="40" fill="#fff8dc" />
+          <path d="M410 410 Q480 380 560 400 T690 392 V440 H410 Z" fill="#e9effc" />
+        </>
+      ) : (
+        <>
+          <rect x="410" y="120" width="280" height="320" fill="#0a1331" />
+          <Stars frame={frame} />
+          <circle cx="590" cy="215" r="150" fill="url(#moonGlow)" />
+          <circle cx="590" cy="215" r="52" fill="#f6f1d2" stroke={OL} strokeWidth="5" />
+          <circle cx="575" cy="205" r="10" fill="#ddd6b4" />
+          <circle cx="605" cy="232" r="7" fill="#ddd6b4" />
+        </>
+      )}
       <path d="M410 120 h280 v320 h-280 Z M550 120 v320 M410 280 h280" fill="none" stroke="#3b2c3f" strokeWidth="16" />
       <rect x="410" y="120" width="280" height="320" fill="none" stroke={OL} strokeWidth="7" />
       <rect x="390" y="436" width="320" height="22" rx="6" fill="#3b2c3f" stroke={OL} strokeWidth="6" />

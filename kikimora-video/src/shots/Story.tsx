@@ -1,13 +1,17 @@
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { Scene } from "../scene/Scene";
-import { DURATION } from "../scene/theme";
-import { DOORWAY_DURATION, FINGERS_DURATION, KikimoraDoorway, KikimoraFingers, SLEEP_DURATION, SleepingKid } from "./BedroomShots";
+import { DOORWAY_DURATION, EYES_DURATION, FINGERS_DURATION, KikimoraDoorway, KikimoraFingers, MORNING_KID_DURATION, MorningKid, SLEEP_DURATION, SleepingKid, StoveEyes } from "./BedroomShots";
+import { MORNING_KITCHEN_DURATION, MorningKitchen } from "./MorningKitchen";
+import { DomovoiPortrait, KikimoraPortrait, PORTRAIT_DURATION } from "./Portraits";
+import { FACE_DURATION, KikimoraFace } from "./KikimoraFace";
 import { KITCHEN_DURATION, KitchenWheel } from "./KitchenWheel";
 import { WINTER_DURATION, WinterBuilding } from "./WinterBuilding";
 
 const XFADE = 12;
-// The climax picks up the main scene right as Domovoi's eyes light up (lines 1–2 were already spoken in shots 2 and 4).
-const CLIMAX_FROM = 225;
+// The fight picks up the main scene just before Domovoi leaps (lines 1–2 were already spoken in shots 2 and 4)
+// and runs until the night is over, before the main scene's own fade-out.
+const CLIMAX_FROM = 250;
+const CLIMAX_TO = 450;
 
 const SHOTS: { C: React.FC; dur: number; offset?: number }[] = [
   { C: WinterBuilding, dur: WINTER_DURATION },
@@ -15,7 +19,13 @@ const SHOTS: { C: React.FC; dur: number; offset?: number }[] = [
   { C: KitchenWheel, dur: KITCHEN_DURATION },
   { C: KikimoraDoorway, dur: DOORWAY_DURATION },
   { C: KikimoraFingers, dur: FINGERS_DURATION },
-  { C: Scene, dur: DURATION - CLIMAX_FROM, offset: CLIMAX_FROM },
+  { C: KikimoraFace, dur: FACE_DURATION },
+  { C: KikimoraPortrait, dur: PORTRAIT_DURATION },
+  { C: StoveEyes, dur: EYES_DURATION },
+  { C: DomovoiPortrait, dur: PORTRAIT_DURATION },
+  { C: Scene, dur: CLIMAX_TO - CLIMAX_FROM, offset: CLIMAX_FROM },
+  { C: MorningKitchen, dur: MORNING_KITCHEN_DURATION },
+  { C: MorningKid, dur: MORNING_KID_DURATION },
 ];
 
 export const STORY_DURATION = SHOTS.reduce((a, s) => a + s.dur, 0) - XFADE * (SHOTS.length - 1);

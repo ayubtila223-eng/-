@@ -1,6 +1,7 @@
 import { Snow } from "../shots/Snow";
 import { AmberGlowDefs, Domovoi, PeekingEyes } from "./Domovoi";
-import { Kid } from "./Kid";
+import { Kid, KidSitting } from "./Kid";
+import { DomovoiFigure } from "./Domovoi";
 import { Kikimora } from "./Kikimora";
 import { Bed, Doorway, DoorPanel, Moonbeam, RoomBack, SpinningWheel, Stove, StoveGap } from "./Room";
 import { OL } from "./theme";
@@ -92,13 +93,19 @@ export type StageProps = {
   digitalClock?: boolean;
   wheel?: boolean;
   windowSnow?: boolean;
+  /** small dark Domovoi silhouette lurking behind the stove (with the peeking eyes) */
+  silhouette?: boolean;
+  morning?: boolean;
+  clockTime?: string;
+  /** draw the kid sitting up (morning) instead of lying */
+  kidSitting?: boolean;
 };
 
 /** The bedroom with every layer in draw order. Each actor can run on its own clock so shots can reuse it. */
-export const BedroomStage: React.FC<StageProps> = ({ t, kid, kiki, kikiDark = 0, dom, door, analogClock = true, digitalClock = false, wheel = true, windowSnow = false }) => (
+export const BedroomStage: React.FC<StageProps> = ({ t, kid, kiki, kikiDark = 0, dom, door, analogClock = true, digitalClock = false, wheel = true, windowSnow = false, silhouette = false, morning = false, clockTime, kidSitting = false }) => (
   <>
     <AmberGlowDefs />
-    <RoomBack frame={t} analogClock={analogClock} />
+    <RoomBack frame={t} analogClock={analogClock} morning={morning} />
     {windowSnow && (
       <g>
         <defs>
@@ -119,13 +126,18 @@ export const BedroomStage: React.FC<StageProps> = ({ t, kid, kiki, kikiDark = 0,
     {kiki !== null && <Kikimora frame={kiki} anim={t} dark={kikiDark} />}
     <DoorPanel frame={door} />
     <StoveGap />
+    {silhouette && (
+      <g transform={`translate(${770 + Math.sin(t / 30) * 4} 1072)`} style={{ filter: "brightness(0.04) drop-shadow(-3px 0 0 #3d5490)" }}>
+        <DomovoiFigure frame={t} pose="hips" />
+      </g>
+    )}
     {dom !== null && <PeekingEyes frame={dom} />}
     <Stove />
     <Bed />
-    <Kid frame={kid} />
-    {digitalClock && <DigitalClock frame={t} />}
+    {kidSitting ? <KidSitting frame={kid} /> : <Kid frame={kid} />}
+    {digitalClock && <DigitalClock frame={t} time={clockTime} />}
     {wheel && <SpinningWheel frame={t} />}
-    <Moonbeam frame={t} />
+    {!morning && <Moonbeam frame={t} />}
     {dom !== null && <Domovoi frame={dom} layer="front" />}
   </>
 );
