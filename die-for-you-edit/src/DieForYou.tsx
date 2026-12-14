@@ -9,6 +9,12 @@ import { LyricCard } from "./scenes/LyricCard";
 import { Orb } from "./scenes/Orb";
 import { PlayerScene } from "./scenes/PlayerScene";
 import { Tiles } from "./scenes/Tiles";
+import { Chat } from "./scenes/Chat";
+import { Ecg } from "./scenes/Ecg";
+import { Equalizer } from "./scenes/Equalizer";
+import { Karaoke } from "./scenes/Karaoke";
+import { Strobe } from "./scenes/Strobe";
+import { TitleCard } from "./scenes/TitleCard";
 
 // Scene timing in beats: [startBeat, endBeat]. Every cut lands on the beat.
 const S = {
@@ -19,10 +25,16 @@ const S = {
   kinetic: [9, 12.5],
   bubble: [12.5, 14],
   cover: [14, 16],
-  outro: [16, 18],
+  pause: [16, 18],
+  ecg: [18, 21],
+  chat: [21, 24.5],
+  karaoke: [24.5, 27.5],
+  eq: [27.5, 29.5],
+  strobe: [29.5, 31.5],
+  title: [31.5, 34],
 } as const;
 
-export const TOTAL_BEATS = 18;
+export const TOTAL_BEATS = 34;
 
 const At: React.FC<{ s: readonly [number, number]; name: string; children: React.ReactNode }> = ({ s, name, children }) => (
   <Sequence name={name} from={b(s[0])} durationInFrames={b(s[1]) - b(s[0])}>
@@ -43,7 +55,13 @@ export const DieForYou: React.FC = () => {
       <At s={S.kinetic} name="Kinetic"><Kinetic /></At>
       <At s={S.bubble} name="Bubble"><Bubble text="my baby" /></At>
       <At s={S.cover} name="Cover"><CoverSpin /></At>
-      <At s={S.outro} name="Outro"><PlayerScene startSec={78} stopAt={b(1)} /></At>
+      <At s={S.pause} name="Player pause"><PlayerScene startSec={78} stopAt={b(1)} /></At>
+      <At s={S.ecg} name="ECG"><Ecg /></At>
+      <At s={S.chat} name="Chat"><Chat /></At>
+      <At s={S.karaoke} name="Karaoke"><Karaoke /></At>
+      <At s={S.eq} name="Equalizer"><Equalizer /></At>
+      <At s={S.strobe} name="Strobe"><Strobe /></At>
+      <At s={S.title} name="Title"><TitleCard /></At>
       <Grain />
       <AbsoluteFill
         style={{
