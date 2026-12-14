@@ -30,7 +30,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "render:die": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render DieForYou ../die-for-you-edit.mp4 --concurrency=1",
-    "render:find": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render FindLetter ../find-letter-challenge.mp4 --concurrency=1"
+    "render:find": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render FindLetter ../find-letter-challenge.mp4 --concurrency=1",
+    "render:facts": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render Facts ../facts-5.mp4 --concurrency=1"
   },
   "allowScripts": {
     "esbuild": false
