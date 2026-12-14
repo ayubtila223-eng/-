@@ -1,5 +1,5 @@
 {
-  "name": "die-for-you-edit",
+  "name": "videos",
   "version": "1.0.0",
   "description": "My Remotion video",
   "repository": {},
@@ -29,7 +29,8 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "render": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render DieForYou ../die-for-you-edit.mp4 --concurrency=1"
+    "render:die": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render DieForYou ../die-for-you-edit.mp4 --concurrency=1",
+    "render:find": "REMOTION_CHROME=${REMOTION_CHROME:-/opt/pw-browsers/chromium} remotion render FindLetter ../find-letter-challenge.mp4 --concurrency=1"
   },
   "allowScripts": {
     "esbuild": false
