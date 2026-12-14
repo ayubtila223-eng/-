@@ -1,4 +1,7 @@
-import { AbsoluteFill, Easing, Sequence, interpolate, random, useCurrentFrame } from "remotion";
+import { createContext, useContext } from "react";
+import { Audio } from "@remotion/media";
+import { AbsoluteFill, Easing, Sequence, interpolate, random, staticFile, useCurrentFrame } from "remotion";
+import { VOICE } from "./voice";
 import { inter } from "../theme";
 
 const K = {
@@ -15,11 +18,18 @@ const ease = Easing.bezier(0.16, 1, 0.3, 1);
 const pop = Easing.bezier(0.34, 1.56, 0.64, 1);
 const inOut = Easing.bezier(0.65, 0, 0.35, 1);
 
-export const INTRO = 60;
-export const FACT = 165;
-export const OUTRO = 85;
+// Each scene lasts as long as its voiceover line, plus a little air.
+const LEAD = 6; // frames of silence before the voice starts
+const TAIL = 18;
+const LENS = VOICE.map((v, i) => Math.ceil(v.sec * 30) + LEAD + TAIL + (i === VOICE.length - 1 ? 30 : 0));
+const STARTS = LENS.map((_, i) => LENS.slice(0, i).reduce((a, b) => a + b, 0));
+export const TOTAL = LENS.reduce((a, b) => a + b, 0);
+
+/** Animations below were designed for a 165-frame scene; useT() stretches them to the real scene length. */
+const FACT = 165;
 const N = 5;
-export const TOTAL = INTRO + N * FACT + OUTRO;
+const LenCtx = createContext(FACT);
+const useT = () => (useCurrentFrame() * FACT) / useContext(LenCtx);
 
 /* ---------- shared ---------- */
 
@@ -44,7 +54,7 @@ const Stars: React.FC<{ count?: number; drift?: number }> = ({ count = 120, drif
 };
 
 const Header: React.FC<{ n: number; title: React.ReactNode; note: string }> = ({ n, title, note }) => {
-  const frame = useCurrentFrame();
+  const frame = useT();
   return (
     <>
       <div
@@ -99,7 +109,7 @@ const Header: React.FC<{ n: number; title: React.ReactNode; note: string }> = ({
 };
 
 const Scene: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const frame = useCurrentFrame();
+  const frame = useT();
   return (
     <AbsoluteFill
       style={{
@@ -119,7 +129,7 @@ const Y = (t: string) => <span style={{ color: K.cyan }}>{t}</span>;
 /* ---------- facts ---------- */
 
 const SunFact: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useT();
   const t = interpolate(frame, [18, 130], [0, 1], { ...clamp, easing: inOut });
   const sunX = 230, earthX = 880, cy = 1060;
   const px = sunX + 150 + t * (earthX - 30 - sunX - 150);
@@ -159,7 +169,7 @@ const Big: React.FC<{ base: string; exp: string; color: string }> = ({ base, exp
 );
 
 const AtomsFact: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useT();
   const row = (label: string, value: React.ReactNode, at: number, w: number, color: string) => (
     <div style={{ marginBottom: 70, opacity: interpolate(frame, [at, at + 8], [0, 1], clamp), translate: `${interpolate(frame, [at, at + 12], [-60, 0], { ...clamp, easing: ease })}px 0px` }}>
       <div style={{ fontSize: 46, fontWeight: 600, color: K.dim }}>{label}</div>
@@ -180,7 +190,7 @@ const AtomsFact: React.FC = () => {
 };
 
 const SugarFact: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useT();
   const t = interpolate(frame, [30, 105], [0, 1], { ...clamp, easing: inOut });
   const cx = 540, cy = 1080;
   return (
@@ -229,7 +239,7 @@ const SugarFact: React.FC = () => {
 };
 
 const VesselsFact: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useT();
   const cx = 540, cy = 1040, R = 250;
   const loops = [
     { rx: 330, ry: 90, rot: -20 },
@@ -272,12 +282,13 @@ const VesselsFact: React.FC = () => {
 };
 
 const HeartFact: React.FC = () => {
-  const frame = useCurrentFrame();
-  const beat = Math.exp(-((frame % 26) / 26) * 6);
+  const frame = useT();
+  const real = useCurrentFrame();
+  const beat = Math.exp(-((real % 26) / 26) * 6);
   const n = Math.round(interpolate(frame, [15, 120], [0, 3_000_000_000], { ...clamp, easing: Easing.bezier(0.3, 0, 0.2, 1) }));
   return (
     <Scene>
-      <Header n={5} title={<>За жизнь твоё сердце сделает около {Y("3 миллиардов ударов")}</>} note="А пока ты смотрел это видео — уже около 30" />
+      <Header n={5} title={<>За жизнь твоё сердце сделает около {Y("3 миллиардов ударов")}</>} note="А пока ты смотрел это видео — уже около 50" />
       <svg width={420} height={380} viewBox="0 0 100 90" style={{ position: "absolute", left: 330, top: 780, scale: 1 + beat * 0.12, filter: `drop-shadow(0 0 ${20 + beat * 30}px ${K.red})` }}>
         <path d="M50 86 C 18 64, 2 44, 8 24 C 13 8, 34 4, 50 22 C 66 4, 87 8, 92 24 C 98 44, 82 64, 50 86 Z" fill={K.red} />
       </svg>
@@ -324,20 +335,21 @@ const Outro: React.FC = () => {
 
 const FACTS = [SunFact, AtomsFact, SugarFact, VesselsFact, HeartFact];
 
+const SCENES = [Intro, ...FACTS, Outro];
+
 export const Facts: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: K.bg, overflow: "hidden" }}>
     <AbsoluteFill style={{ background: "radial-gradient(ellipse 90% 60% at 50% 45%, rgba(139,92,246,0.18), transparent 70%)" }} />
     <Stars />
-    <Sequence name="Intro" durationInFrames={INTRO}>
-      <Intro />
-    </Sequence>
-    {FACTS.map((F, i) => (
-      <Sequence key={i} name={`Fact ${i + 1}`} from={INTRO + i * FACT} durationInFrames={FACT}>
-        <F />
+    {SCENES.map((Comp, i) => (
+      <Sequence key={VOICE[i].id} name={VOICE[i].id} from={STARTS[i]} durationInFrames={LENS[i]}>
+        <LenCtx.Provider value={LENS[i]}>
+          <Comp />
+        </LenCtx.Provider>
+        <Sequence from={LEAD} name={`voice ${VOICE[i].id}`}>
+          <Audio src={staticFile(`facts-voice/${VOICE[i].id}.wav`)} />
+        </Sequence>
       </Sequence>
     ))}
-    <Sequence name="Outro" from={INTRO + N * FACT} durationInFrames={OUTRO}>
-      <Outro />
-    </Sequence>
   </AbsoluteFill>
 );
