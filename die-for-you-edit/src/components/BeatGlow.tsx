@@ -1,10 +1,10 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { beatPulse } from "../theme";
+import { OFFSET, beatPulse } from "../theme";
 
 /** Red glow + vignette that breathes on every beat. */
 export const BeatGlow: React.FC = () => {
   const frame = useCurrentFrame();
-  const p = beatPulse(frame);
+  const p = beatPulse(frame - OFFSET);
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <AbsoluteFill

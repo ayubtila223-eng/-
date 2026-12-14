@@ -1,13 +1,13 @@
 import { Composition } from "remotion";
-import { DieForYou, TOTAL_BEATS } from "./DieForYou";
-import { FPS, b } from "./theme";
+import { DURATION, DieForYou } from "./DieForYou";
+import { FPS } from "./theme";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="DieForYou"
       component={DieForYou}
-      durationInFrames={b(TOTAL_BEATS)}
+      durationInFrames={DURATION}
       fps={FPS}
       width={1080}
       height={1920}

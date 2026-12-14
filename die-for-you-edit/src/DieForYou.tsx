@@ -1,46 +1,37 @@
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { BeatGlow } from "./components/BeatGlow";
 import { Grain } from "./components/Grain";
-import { C, b } from "./theme";
-import { Bubble } from "./scenes/Bubble";
-import { CoverSpin } from "./scenes/CoverSpin";
+import { C, FPS, b } from "./theme";
+import { Between } from "./scenes/Between";
+import { Distance } from "./scenes/Distance";
+import { Hook } from "./scenes/Hook";
+import { Karaoke } from "./scenes/Karaoke";
 import { Kinetic } from "./scenes/Kinetic";
 import { LyricCard } from "./scenes/LyricCard";
-import { Orb } from "./scenes/Orb";
 import { PlayerScene } from "./scenes/PlayerScene";
-import { Tiles } from "./scenes/Tiles";
-import { Chat } from "./scenes/Chat";
-import { Ecg } from "./scenes/Ecg";
-import { Equalizer } from "./scenes/Equalizer";
-import { Karaoke } from "./scenes/Karaoke";
-import { Strobe } from "./scenes/Strobe";
 import { TitleCard } from "./scenes/TitleCard";
 
-// Scene timing in beats: [startBeat, endBeat]. Every cut lands on the beat.
+// Scenes in beats on the song grid (see theme.ts). Lyric times measured from the TikTok sound:
+// the distance ≈1.3s · and the time ≈2.7s · between us ≈3.8s · it'll never change my mind ≈4.9s
+// 'cause baby ≈7.1s · I would die for you ≈8.0–9.8s
 const S = {
-  tiles: [0, 2],
-  orb: [2, 4],
-  player: [4, 7],
-  card: [7, 9],
-  kinetic: [9, 12.5],
-  bubble: [12.5, 14],
-  cover: [14, 16],
-  pause: [16, 18],
-  ecg: [18, 21],
-  chat: [21, 24.5],
-  karaoke: [24.5, 27.5],
-  eq: [27.5, 29.5],
-  strobe: [29.5, 31.5],
-  title: [31.5, 34],
+  distance: [2, 5],
+  time: [5, 7.5],
+  between: [7.5, 10],
+  mind: [10, 15],
+  baby: [15, 17],
+  die: [17, 22],
 } as const;
 
-export const TOTAL_BEATS = 34;
+export const DURATION = Math.round(11.5 * FPS);
 
-const At: React.FC<{ s: readonly [number, number]; name: string; children: React.ReactNode }> = ({ s, name, children }) => (
-  <Sequence name={name} from={b(s[0])} durationInFrames={b(s[1]) - b(s[0])}>
+const At: React.FC<{ from: number; to: number; name: string; children: React.ReactNode }> = ({ from, to, name, children }) => (
+  <Sequence name={name} from={from} durationInFrames={to - from}>
     {children}
   </Sequence>
 );
+
+const beats = (s: readonly [number, number]) => ({ from: b(s[0]), to: b(s[1]) });
 
 export const DieForYou: React.FC = () => {
   const frame = useCurrentFrame();
@@ -48,25 +39,33 @@ export const DieForYou: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: C.bg, overflow: "hidden" }}>
       <BeatGlow />
-      <At s={S.tiles} name="Tiles"><Tiles /></At>
-      <At s={S.orb} name="Orb"><Orb /></At>
-      <At s={S.player} name="Player"><PlayerScene startSec={64} /></At>
-      <At s={S.card} name="Lyric card"><LyricCard word="die" /></At>
-      <At s={S.kinetic} name="Kinetic"><Kinetic /></At>
-      <At s={S.bubble} name="Bubble"><Bubble text="my baby" /></At>
-      <At s={S.cover} name="Cover"><CoverSpin /></At>
-      <At s={S.pause} name="Player pause"><PlayerScene startSec={78} stopAt={b(1)} /></At>
-      <At s={S.ecg} name="ECG"><Ecg /></At>
-      <At s={S.chat} name="Chat"><Chat /></At>
-      <At s={S.karaoke} name="Karaoke"><Karaoke /></At>
-      <At s={S.eq} name="Equalizer"><Equalizer /></At>
-      <At s={S.strobe} name="Strobe"><Strobe /></At>
-      <At s={S.title} name="Title"><TitleCard /></At>
+      <At from={0} to={b(2)} name="Hook">
+        <Hook line1="И как сказал" line2="The Weeknd…" />
+      </At>
+      <At {...beats(S.distance)} name="The distance"><Distance /></At>
+      <At {...beats(S.time)} name="And the time"><PlayerScene startSec={95} speed={12} /></At>
+      <At {...beats(S.between)} name="Between us"><Between /></At>
+      <At {...beats(S.mind)} name="Never change my mind">
+        <Karaoke lines={[["IT'LL", "NEVER"], ["CHANGE", "MY"], ["MIND"]]} stepBeats={1} fontSize={190} />
+      </At>
+      <At {...beats(S.baby)} name="'cause baby"><LyricCard word="baby" /></At>
+      <At {...beats(S.die)} name="I would die for you">
+        <Kinetic
+          words={[
+            { text: "I", line: 0, at: 1 },
+            { text: "WOULD", line: 0, at: 2 },
+            { text: "DIE", line: 1, at: 4 },
+            { text: "FOR", line: 2, at: 6 },
+            { text: "you", line: 2, at: 8, accent: true },
+          ]}
+        />
+      </At>
+      <At from={b(22)} to={durationInFrames} name="Title"><TitleCard /></At>
       <Grain />
       <AbsoluteFill
         style={{
           backgroundColor: C.bg,
-          opacity: interpolate(frame, [durationInFrames - 10, durationInFrames - 1], [0, 1], {
+          opacity: interpolate(frame, [durationInFrames - 8, durationInFrames - 1], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),

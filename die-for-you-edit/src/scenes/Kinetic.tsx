@@ -2,10 +2,10 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { BEAT, C, anton, playfair } from "../theme";
 import { clamp, ease } from "./enter";
 
-type Word = { text: string; line: number; at: number; accent?: boolean };
+export type Word = { text: string; line: number; at: number; accent?: boolean };
 
 // `at` is in half-beats from scene start.
-const WORDS: Word[] = [
+const DEFAULT_WORDS: Word[] = [
   { text: "I", line: 0, at: 0 },
   { text: "WOULD", line: 0, at: 1 },
   { text: "DIE", line: 1, at: 2 },
@@ -36,10 +36,10 @@ const Slam: React.FC<{ w: Word; frame: number }> = ({ w, frame }) => {
   );
 };
 
-export const Kinetic: React.FC = () => {
+export const Kinetic: React.FC<{ words?: Word[] }> = ({ words = DEFAULT_WORDS }) => {
   const frame = useCurrentFrame();
   // Little camera shake on each word hit.
-  const hits = WORDS.map((w) => (w.at * BEAT) / 2);
+  const hits = words.map((w) => (w.at * BEAT) / 2);
   const since = Math.min(...hits.map((h) => (frame >= h ? frame - h : 999)));
   const shake = since < 8 ? Math.exp(-since / 2.5) * 10 : 0;
   return (
@@ -68,7 +68,7 @@ export const Kinetic: React.FC = () => {
       ))}
       {[0, 1, 2].map((line) => (
         <div key={line} style={{ display: "flex", alignItems: "baseline" }}>
-          {WORDS.filter((w) => w.line === line).map((w) => (
+          {words.filter((w) => w.line === line).map((w) => (
             <Slam key={w.text} w={w} frame={frame} />
           ))}
         </div>
@@ -80,7 +80,7 @@ export const Kinetic: React.FC = () => {
           bottom: 360,
           height: 6,
           background: C.red,
-          width: interpolate(frame, [(5 * BEAT) / 2, (5 * BEAT) / 2 + 12], [0, 520], { ...clamp, easing: ease }),
+          width: interpolate(frame, [hits[hits.length - 1], hits[hits.length - 1] + 12], [0, 520], { ...clamp, easing: ease }),
           boxShadow: `0 0 30px ${C.red}`,
         }}
       />
