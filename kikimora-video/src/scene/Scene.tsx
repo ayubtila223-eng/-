@@ -1,9 +1,6 @@
 import { loadFont } from "@remotion/fonts";
 import { AbsoluteFill, Audio, interpolate, random, Sequence, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { Domovoi, PeekingEyes, AmberGlowDefs } from "./Domovoi";
-import { Kid } from "./Kid";
-import { Kikimora } from "./Kikimora";
-import { Bed, Doorway, DoorPanel, Moonbeam, RoomBack, SpinningWheel, Stove, StoveGap } from "./Room";
+import { BedroomStage } from "./BedroomStage";
 import { OL, T } from "./theme";
 
 // Neucha (SIL OFL) bundled locally so rendering works offline.
@@ -17,8 +14,8 @@ const LINES = [
   { from: T.voLine3, to: T.voLine3 + 125, text: "…но домовой не даст тебя в обиду." },
 ];
 
-const Subtitles: React.FC<{ frame: number }> = ({ frame }) => {
-  const line = LINES.find((l) => frame >= l.from && frame < l.to);
+export const Subtitles: React.FC<{ frame: number; lines?: { from: number; to: number; text: string }[] }> = ({ frame, lines = LINES }) => {
+  const line = lines.find((l) => frame >= l.from && frame < l.to);
   if (!line) return null;
   const o = Math.min(interpolate(frame, [line.from, line.from + 8], [0, 1], c), interpolate(frame, [line.to - 8, line.to], [1, 0], c));
   return (
@@ -93,20 +90,7 @@ export const Scene: React.FC = () => {
         }}
       >
         <svg viewBox="0 0 1080 1920" width="1080" height="1920">
-          <AmberGlowDefs />
-          <RoomBack frame={frame} />
-          <Doorway />
-          <Domovoi frame={frame} layer="back" />
-          <Kikimora frame={frame} />
-          <DoorPanel frame={frame} />
-          <StoveGap />
-          <PeekingEyes frame={frame} />
-          <Stove />
-          <Bed />
-          <Kid frame={frame} />
-          <SpinningWheel frame={frame} />
-          <Moonbeam frame={frame} />
-          <Domovoi frame={frame} layer="front" />
+          <BedroomStage t={frame} kid={frame} kiki={frame} dom={frame} door={frame} />
           {/* amber light spill around Domovoi's eyes */}
           <rect width="1080" height="1920" fill="#ff9a2e" opacity={flash} style={{ mixBlendMode: "screen" }} />
         </svg>

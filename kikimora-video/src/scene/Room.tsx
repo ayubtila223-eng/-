@@ -13,7 +13,7 @@ const Stars: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 /** Back wall, ceiling, floor, window with moon, wall clock, rug on the wall. */
-export const RoomBack: React.FC<{ frame: number }> = ({ frame }) => {
+export const RoomBack: React.FC<{ frame: number; analogClock?: boolean }> = ({ frame, analogClock = true }) => {
   const sec = (frame / 30) * 6; // seconds hand degrees
   return (
     <g>
@@ -76,7 +76,7 @@ export const RoomBack: React.FC<{ frame: number }> = ({ frame }) => {
       </g>
 
       {/* wall clock showing 3:00 */}
-      <g transform="translate(205 330)">
+      <g transform="translate(205 330)" opacity={analogClock ? 1 : 0}>
         <circle r="78" fill="#3a2c45" stroke={OL} strokeWidth="7" />
         <circle r="62" fill="#d8dcea" stroke={OL} strokeWidth="5" />
         <path d="M-62 0 A62 62 0 0 1 62 0 A62 62 0 0 1 -62 0" fill="#9fa8c8" opacity="0.25" />
