@@ -116,13 +116,6 @@ const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ============ ДАСТАРХАН: тарелки по кругу ============ */
-(function ring() {
-  const plates = ["mains-03c", "drinks-01c", "mains-06c", "grill-01c", "soups-02c", "salads-10c", "dessert-04b", "mains-02c"];
-  $("#ring").innerHTML = plates.map((f, i) =>
-    `<div class="plate-slot" style="--a:${i * (360 / plates.length)}deg"><img src="img/menu/${f}.jpg" alt="" width="560" height="560"></div>`).join("");
-})();
-
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
 let cart = {};
 try { cart = JSON.parse(localStorage.getItem("islom-cart") || "{}") || {}; } catch (e) { cart = {}; }
@@ -399,7 +392,7 @@ const SETS = (() => {
   const pool = MENU.filter((d) => ["main", "soup", "grill"].includes(d.cat));
   const items = dayShuffle(pool, 11).slice(0, 10); // свой набор блюд на каждый день
   const n = items.length, seg = (Math.PI * 2) / n, R = canvas.width / 2;
-  const colors = ["#357a32", "#f4f0e4", "#141a15", "#f4f0e4", "#6dbb4f", "#f4f0e4"];
+  const colors = ["#3a7d35", "#ffffff", "#eef0ea", "#ffffff", "#3a7d35", "#eef0ea"];
 
   ctx.translate(R, R);
   items.forEach((d, i) => {
@@ -410,13 +403,13 @@ const SETS = (() => {
     ctx.closePath();
     ctx.fillStyle = colors[i % colors.length];
     ctx.fill();
-    ctx.strokeStyle = "rgba(29,24,19,.25)";
+    ctx.strokeStyle = "#dcdcdc";
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.save();
     const mid = a0 + seg / 2;
     ctx.rotate(mid);
-    ctx.fillStyle = colors[i % colors.length] === "#f4f0e4" || colors[i % colors.length] === "#6dbb4f" ? "#141a15" : "#ffffff";
+    ctx.fillStyle = colors[i % colors.length] === "#3a7d35" ? "#ffffff" : "#111111";
     ctx.textBaseline = "middle";
     // текст между краем колеса и центральной кнопкой; на левой половине — не вверх ногами
     const outer = R - 26, inner = R * 0.36, maxW = outer - inner;
@@ -436,16 +429,6 @@ const SETS = (() => {
     lines.forEach((l, k) => ctx.fillText(l, x, (k - (lines.length - 1) / 2) * lh));
     ctx.restore();
   });
-  // орнаментальное кольцо
-  for (let i = 0; i < 60; i++) {
-    ctx.save();
-    ctx.rotate((i / 60) * Math.PI * 2);
-    ctx.fillStyle = i % 2 ? "#357a32" : "#6dbb4f";
-    ctx.beginPath();
-    ctx.arc(0, -(R - 12), 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
 
   let rot = 0;
   const btn = $("#spinBtn"), out = $("#wheelResult");

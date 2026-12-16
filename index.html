@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Чайхана «Ислом ата» — кухня Средней Азии в Петербурге</title>
   <meta name="description" content="Чайхана «Ислом ата»: плов, лагман, шурпа, шашлык и настоящий чай. Улица Автовская 35 и Планерная 24Б.">
-  <meta name="theme-color" content="#0f130f">
+  <meta name="theme-color" content="#ffffff">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="img/logo.png">
   <link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4l12 22 24-6-6 24 22 12-22 12 6 24-24-6-12 22-12-22-24 6 6-24L4 50l22-12-6-24 24 6z' fill='%2334d27b'/%3E%3C/svg%3E">
@@ -54,23 +54,22 @@
   </header>
 
   <main id="top">
-    <!-- HERO: вращающийся дастархан -->
+    <!-- HERO -->
     <section class="hero">
       <div class="hero__text">
-        <h1 class="hero__brand"><img src="img/logo.png" alt="Чайхана «Ислом ата»" width="600" height="570"></h1>
-        <p class="hero__title">Садитесь за&nbsp;дастархан</p>
-        <p class="hero__lead">Чайхана «Ислом ата» — кухня Кыргызстана и Средней Азии. Плов из казана, лагман, манты, шорпо и чай, который подливают, пока вы не скажете «хватит».</p>
+        <img class="hero__logo" src="img/logo.png" alt="" width="600" height="570">
+        <h1 class="hero__title">Чайхана <span class="nw">«Ислом ата»</span></h1>
+        <p class="hero__lead">Кухня Кыргызстана и Средней Азии: плов из казана, лагман, манты, шорпо и горячий чай. Две чайханы в Петербурге, только в зале.</p>
         <div class="hero__cta">
-          <a class="btn btn--light" href="#menu">Меню и цены</a>
-          <a class="btn btn--line" href="#visit">Автовская · Планерная</a>
+          <a class="btn btn--accent" href="#menu">Меню</a>
+          <a class="btn btn--ghost" href="#visit">Адреса</a>
         </div>
+        <dl class="hero__facts">
+          <div><dt>Автовская, 35</dt><dd><a href="tel:+79062690303">+7 (906) 269-03-03</a></dd></div>
+          <div><dt>Планерная, 24Б</dt><dd><a href="tel:+79516520945">+7 (951) 652-09-45</a></dd></div>
+        </dl>
       </div>
-      <div class="table" aria-hidden="true">
-        <div class="table__cloth"></div>
-        <div class="table__ring" id="ring"></div>
-        <div class="table__center"><img src="img/menu/mains-12c.jpg" alt="" width="560" height="560"></div>
-      </div>
-      <div class="hero__border" aria-hidden="true"></div>
+      <img class="hero__img" src="img/menu/mains-12c.jpg" alt="Плов ташкентский" width="560" height="560">
     </section>
 
     <!-- MENU: прейскурант -->
@@ -115,9 +114,9 @@
           <svg viewBox="0 0 400 320" class="tea-scene" aria-hidden="true">
             <defs>
               <linearGradient id="potGrad" x1="0" x2="1">
-                <stop offset="0" stop-color="#1f6b45"/>
-                <stop offset=".5" stop-color="#34d27b"/>
-                <stop offset="1" stop-color="#145234"/>
+                <stop offset="0" stop-color="#3a7d35"/>
+                <stop offset=".5" stop-color="#5a9e52"/>
+                <stop offset="1" stop-color="#2d6329"/>
               </linearGradient>
               <linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#e3a23b"/>
@@ -126,14 +125,14 @@
               <clipPath id="cupClip"><path d="M250 236 h110 l-10 52 q-45 18 -90 0 z"/></clipPath>
             </defs>
             <g id="teapot" class="teapot">
-              <path d="M150 128 q-6 -30 30 -34 q36 4 30 34" fill="none" stroke="#e7c27a" stroke-width="6"/>
-              <ellipse cx="180" cy="98" rx="10" ry="6" fill="#e7c27a"/>
+              <path d="M150 128 q-6 -30 30 -34 q36 4 30 34" fill="none" stroke="#3a3a3a" stroke-width="6"/>
+              <ellipse cx="180" cy="98" rx="10" ry="6" fill="#3a3a3a"/>
               <path d="M110 130 h140 q14 70 -30 96 h-80 q-44 -26 -30 -96z" fill="url(#potGrad)"/>
-              <path d="M120 150 h120" stroke="#e7c27a" stroke-width="3" stroke-dasharray="6 6"/>
-              <circle cx="180" cy="182" r="18" fill="none" stroke="#e7c27a" stroke-width="3"/>
-              <path d="M180 166 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#e7c27a"/>
+              <path d="M120 150 h120" stroke="#3a3a3a" stroke-width="3" stroke-dasharray="6 6"/>
+              <circle cx="180" cy="182" r="18" fill="none" stroke="#3a3a3a" stroke-width="3"/>
+              <path d="M180 166 l5 11 11 5 -11 5 -5 11 -5 -11 -11 -5 11 -5z" fill="#3a3a3a"/>
               <path d="M248 160 q40 -6 60 -40 l10 6 q-18 44 -64 56z" fill="url(#potGrad)"/>
-              <path d="M112 150 q-46 0 -40 36 q6 30 46 26" fill="none" stroke="#e7c27a" stroke-width="7"/>
+              <path d="M112 150 q-46 0 -40 36 q6 30 46 26" fill="none" stroke="#3a3a3a" stroke-width="7"/>
             </g>
             <path id="stream" class="stream" d="M343 163 Q342 205 312 262" fill="none" stroke="url(#teaGrad)" stroke-width="6" stroke-linecap="round"/>
             <g class="cup">
@@ -141,8 +140,8 @@
                 <rect x="240" y="236" width="130" height="70" fill="rgba(255,255,255,.04)"/>
                 <rect id="teaFill" x="240" y="296" width="130" height="70" fill="url(#teaGrad)"/>
               </g>
-              <path d="M250 236 h110 l-10 52 q-45 18 -90 0 z" fill="none" stroke="#e7c27a" stroke-width="3"/>
-              <path d="M262 250 h86" stroke="#e7c27a" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>
+              <path d="M250 236 h110 l-10 52 q-45 18 -90 0 z" fill="none" stroke="#3a3a3a" stroke-width="3"/>
+              <path d="M262 250 h86" stroke="#3a3a3a" stroke-width="2" stroke-dasharray="3 5" opacity=".7"/>
             </g>
             <g class="cup-steam" id="cupSteam">
               <path d="M290 226 q-10 -16 0 -32 q10 -16 0 -32"/>
