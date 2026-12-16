@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Чайхана «Ислом ата» — кухня Средней Азии в Петербурге</title>
   <meta name="description" content="Чайхана «Ислом ата»: плов, лагман, шурпа, шашлык и настоящий чай. Улица Автовская 35 и Планерная 24Б.">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#111111">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="img/logo.png">
   <link rel="alternate icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4l12 22 24-6-6 24 22 12-22 12 6 24-24-6-12 22-12-22-24 6 6-24L4 50l22-12-6-24 24 6z' fill='%2334d27b'/%3E%3C/svg%3E">
@@ -34,50 +34,47 @@
   <a class="skip" href="#menu">Перейти к меню</a>
 
   <header class="nav">
-    <a class="nav__logo" href="#top" aria-label="Ислом ата, на главную">
-      <img src="img/logo.png" alt="" width="600" height="570">
-    </a>
     <nav class="nav__links" aria-label="Разделы сайта">
       <a href="#menu">Меню</a>
-      <a href="#sets">Под случай</a>
-      <a href="#ritual">Чай</a>
+      <a href="#sets">Наборы</a>
+      <a href="#about">О чайхане</a>
+      <a href="#gallery">Галерея</a>
       <a href="#visit">Адреса</a>
     </nav>
-    <div class="nav__right">
-      <a class="nav__call" href="tel:+79062690303">Позвонить</a>
-      <button class="nav__cart" id="openCart" aria-label="Открыть мой список">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10h18l-2 9H5zM8 10l4-6 4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-        <span>Мой список</span>
-        <b id="cartCount">0</b>
-      </button>
-    </div>
+    <a class="nav__logo" href="#top" aria-label="Ислом ата, на главную"><img src="img/logo.png" alt="" width="600" height="570"></a>
+    <a class="nav__call" href="tel:+79062690303">Позвонить</a>
+    <button class="nav__cart" id="openCart" aria-label="Открыть мой список">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10h18l-2 9H5zM8 10l4-6 4 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span>Мой список</span>
+      <b id="cartCount">0</b>
+    </button>
   </header>
 
   <main id="top">
     <!-- HERO -->
-    <section class="hero">
-      <div class="hero__text">
-        <img class="hero__logo" src="img/logo.png" alt="" width="600" height="570">
-        <h1 class="hero__title">Чайхана <span class="nw">«Ислом ата»</span></h1>
-        <p class="hero__lead">Кухня Кыргызстана и Средней Азии: плов из казана, лагман, манты, шорпо и горячий чай. Две чайханы в Петербурге, только в зале.</p>
-        <div class="hero__cta">
-          <a class="btn btn--accent" href="#menu">Меню</a>
-          <a class="btn btn--ghost" href="#visit">Адреса</a>
-        </div>
-        <dl class="hero__facts">
-          <div><dt>Автовская, 35</dt><dd><a href="tel:+79062690303">+7 (906) 269-03-03</a></dd></div>
-          <div><dt>Планерная, 24Б</dt><dd><a href="tel:+79516520945">+7 (951) 652-09-45</a></dd></div>
-        </dl>
-      </div>
-      <img class="hero__img" src="img/menu/mains-12c.jpg" alt="Плов ташкентский" width="560" height="560">
+    <section class="hero" aria-label="Блюда чайханы">
+      <img src="img/menu/mains-12c.jpg" alt="Плов ташкентский" width="560" height="560">
+      <img src="img/menu/mains-10c.jpg" alt="Жаровня из баранины" width="560" height="560">
+      <img src="img/menu/mains-03c.jpg" alt="Уйгурский лагман" width="560" height="560">
+      <img src="img/menu/grill-03c.jpg" alt="Корейка из баранины" width="560" height="560">
     </section>
 
     <!-- MENU: прейскурант -->
     <section class="section menu" id="menu">
-      <div class="menu__head reveal">
+      <div class="menu__head">
         <h2>Меню</h2>
-        <p class="muted">Отмечайте «+» то, что хотите попробовать, — в чайхане покажите список официанту. Доставки нет: всё горячим, прямо из казана, в зале.</p>
       </div>
+      <div class="tiles" id="tiles">
+        <button class="tile" data-tile="soup"><img src="img/menu/soups-02c.jpg" alt="" width="560" height="560" loading="lazy"><span>Первые блюда</span></button>
+        <button class="tile" data-tile="main"><img src="img/menu/mains-13c.jpg" alt="" width="560" height="560" loading="lazy"><span>Вторые блюда</span></button>
+        <button class="tile" data-tile="grill"><img src="img/menu/grill-01c.jpg" alt="" width="560" height="560" loading="lazy"><span>Шашлыки</span></button>
+        <button class="tile" data-tile="salad"><img src="img/menu/salads-05c.jpg" alt="" width="560" height="560" loading="lazy"><span>Салаты</span></button>
+        <button class="tile" data-tile="bakery"><img src="img/menu/drinks-01c.jpg" alt="" width="560" height="560" loading="lazy"><span>Выпечка</span></button>
+        <button class="tile" data-tile="dessert"><img src="img/menu/dessert-01c.jpg" alt="" width="560" height="560" loading="lazy"><span>Десерты</span></button>
+        <button class="tile" data-tile="hit"><img src="img/menu/mains-06c.jpg" alt="" width="560" height="560" loading="lazy"><span>Хиты</span></button>
+        <button class="tile" data-tile="all"><img src="img/menu/mains-16c.jpg" alt="" width="560" height="560" loading="lazy"><span>Всё меню</span></button>
+      </div>
+      <p class="menu__note">Отметьте «+» то, что хотите попробовать, и покажите список официанту. Доставки нет — ждём вас в зале.</p>
       <div class="menu__controls">
         <div class="tabs" id="tabs" role="group" aria-label="Разделы меню"></div>
         <label class="search">
@@ -96,6 +93,24 @@
         <p class="muted">Не знаете, сколько заказать на компанию? Выберите повод — мы собрали стол из нашего меню. Добавьте его в список одним нажатием, а потом меняйте как хотите.</p>
       </div>
       <div class="sets" id="setsGrid"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+      <div class="about__text">
+        <h2>О нашей чайхане</h2>
+        <p class="about__sub">Чайхана «Ислом ата» — кухня Кыргызстана и Средней Азии</p>
+        <p>Мы рады приветствовать вас в «Ислом ата». Здесь готовят то, что едят дома в Средней Азии: плов из казана, лагман, манты, шорпо и шашлык на углях. Чай подают в пиалах и подливают, пока вы не скажете «хватит».</p>
+        <p>У нас две чайханы в Петербурге — на Автовской и на Планерной. Доставки нет: приходите в зал, садитесь поудобнее, и мы накроем дастархан.</p>
+        <a class="btn btn--accent" href="#visit">Адреса и телефоны</a>
+      </div>
+      <img class="about__img" src="img/menu/soups-05c.jpg" alt="Мясо по-казахски" width="560" height="560" loading="lazy">
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery" id="gallery">
+      <h2>Галерея</h2>
+      <div class="gallery__row" id="galleryGrid"></div>
     </section>
 
     <!-- RITUAL -->
@@ -207,7 +222,7 @@
   <nav class="tabbar" aria-label="Быстрая навигация">
     <a href="#menu">Меню</a>
     <a href="#sets">Наборы</a>
-    <a href="#ritual">Чай</a>
+    <a href="#gallery">Фото</a>
     <a href="#visit">Адреса</a>
     <a href="tel:+79062690303" class="tabbar__call">Звонок</a>
   </nav>

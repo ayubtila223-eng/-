@@ -28,12 +28,12 @@ const MENU = [
   { cat: "main", name: "Лагман айрим сай", price: 400, hit: true },
   { cat: "main", name: "Жареный лагман", price: 400 },
   { cat: "main", name: "Уйгурский лагман", price: 380 },
-  { cat: "main", name: "Манты из говядины", price: 380, note: "10 штук", hit: true },
+  { cat: "main", name: "Манты из говядины, 10 шт", price: 380, hit: true },
   { cat: "main", name: "Жареные манты", price: 400 },
   { cat: "main", name: "Урама", price: 380 },
-  { cat: "main", name: "Жаркое из курицы", price: 380 },
-  { cat: "main", name: "Жаркое из баранины", price: 550 },
-  { cat: "main", name: "Жаркое из говядины", price: 550 },
+  { cat: "main", name: "Жаркое курица", price: 380 },
+  { cat: "main", name: "Жаркое баранина", price: 550 },
+  { cat: "main", name: "Жаркое говядина", price: 550 },
   { cat: "main", name: "Жаровня из баранины", price: 600, hit: true },
   { cat: "main", name: "Баранина с овощами", price: 600 },
   { cat: "main", name: "Лангет", price: 600, note: "говядина с картофелем фри" },
@@ -58,34 +58,38 @@ const MENU = [
   { cat: "salad", name: "Овощная грядка", price: 370 },
   { cat: "salad", name: "Греческий", price: 300 },
   { cat: "salad", name: "Гнездо кукушки", price: 300 },
-  { cat: "salad", name: "Солёное ассорти", price: 150 },
-  { cat: "salad", name: "Шакароб", price: 150 },
+  { cat: "salad", name: "Солёный ассорти", price: 150 },
+  { cat: "salad", name: "Шакараб", price: 150 },
   { cat: "salad", name: "Сузьма", price: 150 },
   { cat: "salad", name: "Ачик-чучук", price: 150 },
   // Выпечка
   { cat: "bakery", name: "Самса", price: 130, hit: true },
   { cat: "bakery", name: "Лепёшка", price: 60, note: "из тандыра" },
-  { cat: "bakery", name: "Лепёшка с курдюком", price: 100 },
-  { cat: "bakery", name: "Острый свежий перец", price: 30, note: "1 штука" },
+  { cat: "bakery", name: "Лепёшка (курдюк)", price: 100 },
   // Десерты
-  { cat: "dessert", name: "Чизкейк классический", price: 150 },
+  { cat: "dessert", name: "Чизкейк", price: 150 },
   { cat: "dessert", name: "Чизкейк шоколадный", price: 150 },
   { cat: "dessert", name: "Торт", price: 150 },
   { cat: "dessert", name: "Пахлава", price: 200, hit: true },
   // Напитки
-  { cat: "drinks", name: "Лимонный чай", price: 150 },
-  { cat: "drinks", name: "Чай с чабрецом", price: 100, hit: true },
-  { cat: "drinks", name: "Чай с навотом", price: 100 },
+  { cat: "drinks", name: "Лимон чай", price: 150 },
+  { cat: "drinks", name: "Чабрец чай", price: 100, hit: true },
+  { cat: "drinks", name: "Навот чай", price: 100 },
   { cat: "drinks", name: "Чёрный чай", price: 60 },
   { cat: "drinks", name: "Зелёный чай", price: 60 },
-  { cat: "drinks", name: "RC Cola 1,5 л", price: 250 },
-  { cat: "drinks", name: "RC Cola 1 л", price: 200 },
-  { cat: "drinks", name: "RC Cola 0,5 л", price: 100 },
-  { cat: "drinks", name: "Мохито", price: 100 },
-  { cat: "drinks", name: "Flash", price: 100 },
-  { cat: "drinks", name: "Nitrix", price: 100 },
-  { cat: "drinks", name: "Gorilla", price: 100 },
-  { cat: "drinks", name: "Royal", price: 100 },
+  { cat: "drinks", name: "Ар кола 1,5 л", price: 250 },
+  { cat: "drinks", name: "Ар кола 1 л", price: 200 },
+  { cat: "drinks", name: "Ар кола 0,5 л", price: 100 },
+  { cat: "drinks", name: "Махито, Флеш, Нитрикс, Горилла, Роял", price: 100 },
+  { cat: "drinks", name: "Адреналин Раш", price: 150 },
+  { cat: "drinks", name: "Флавис 0,5 л", price: 120 },
+  { cat: "drinks", name: "Флавис 1 л", price: 200 },
+  { cat: "drinks", name: "Вода «Жалал-Абад»", price: 150 },
+  { cat: "drinks", name: "Компот", price: 200 },
+  { cat: "drinks", name: "Тан Шоро", price: 250 },
+  { cat: "drinks", name: "Максым Шоро", price: 250 },
+  { cat: "drinks", name: "Курут Бакай / Чий", price: 280 },
+  { cat: "drinks", name: "Султан чай", price: 150 },
 ].map((d, i) => ({ ...d, id: i }));
 
 // Фото блюд из онлайн-меню чайханы (img/menu/*.jpg)
@@ -94,8 +98,8 @@ const DISH_IMG = {
   "Мастава": "soups-04c", "Мясо по-казахски": "soups-05c", "Чучвара": "soups-06c",
   "Куза шурпа": "soups-07c", "Куза димлама": "soups-08c", "Домашний лагман": "soups-09c",
   "Жареный лагман": "mains-01c", "Лагман айрим сай": "mains-02c", "Уйгурский лагман": "mains-03c",
-  "Урама": "mains-04c", "Жареные манты": "mains-05c", "Манты из говядины": "mains-06c",
-  "Жаркое из курицы": "mains-07c", "Жаркое из баранины": "mains-08c", "Жаркое из говядины": "mains-09c",
+  "Урама": "mains-04c", "Жареные манты": "mains-05c", "Манты из говядины, 10 шт": "mains-06c",
+  "Жаркое курица": "mains-07c", "Жаркое баранина": "mains-08c", "Жаркое говядина": "mains-09c",
   "Жаровня из баранины": "mains-10c", "Баранина с овощами": "mains-11c",
   "Плов ташкентский": "mains-12c", "Плов девзира": "mains-13c",
   "Лангет": "mains-14c", "Аччык-гошт": "mains-15c", "Казан кебаб": "mains-16c",
@@ -104,9 +108,9 @@ const DISH_IMG = {
   "Шашлык из печени": "grill-04c", "Крылышки": "grill-05c", "Люля-кебаб": "grill-06c",
   "Мясной острый": "salads-01c", "Овощная грядка": "salads-02c", "Азия": "salads-03c",
   "Нежность": "salads-04c", "Цезарь с курицей": "salads-05c", "Оливье": "salads-06c",
-  "Гнездо кукушки": "salads-07c", "Греческий": "salads-08c", "Солёное ассорти": "salads-09c",
-  "Ачик-чучук": "salads-10c", "Шакароб": "salads-11c", "Сузьма": "salads-12c",
-  "Чизкейк классический": "dessert-01c", "Чизкейк шоколадный": "dessert-02c", "Торт": "dessert-03c",
+  "Гнездо кукушки": "salads-07c", "Греческий": "salads-08c", "Солёный ассорти": "salads-09c",
+  "Ачик-чучук": "salads-10c", "Шакараб": "salads-11c", "Сузьма": "salads-12c",
+  "Чизкейк": "dessert-01c", "Чизкейк шоколадный": "dessert-02c", "Торт": "dessert-03c",
   "Пахлава": "dessert-04b", "Самса": "drinks-01c",
 };
 MENU.forEach((d) => { if (DISH_IMG[d.name]) d.img = `img/menu/${DISH_IMG[d.name]}.jpg`; });
@@ -115,6 +119,14 @@ const catOf = (id) => CATEGORIES.find((c) => c.id === id);
 const rub = (n) => n.toLocaleString("ru-RU") + " ₽";
 const $ = (s) => document.querySelector(s);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ ГАЛЕРЕЯ ============ */
+(function gallery() {
+  const photos = [["mains-01c", "Жареный лагман"], ["soups-08c", "Куза димлама"], ["mains-05c", "Жареные манты"], ["salads-08c", "Греческий салат"],
+    ["grill-06c", "Люля-кебаб"], ["soups-06c", "Чучвара"], ["mains-17c", "Бифштекс"], ["dessert-04b", "Пахлава"]];
+  $("#galleryGrid").innerHTML = photos.map(([f, t]) =>
+    `<figure><img src="img/menu/${f}.jpg" alt="${t}" width="560" height="560" loading="lazy"><figcaption>${t}</figcaption></figure>`).join("");
+})();
 
 /* ============ КОРЗИНА (ДАСТАРХАН) ============ */
 let cart = {};
@@ -240,6 +252,13 @@ $("#tabs").addEventListener("click", (e) => {
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-pressed", t === b));
   renderMenu();
 });
+$("#tiles").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tile]");
+  if (!t) return;
+  const tab = document.querySelector(`.tab[data-cat="${t.dataset.tile}"]`);
+  if (tab) tab.click();
+  $("#grid").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+});
 $("#search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderMenu(); });
 
 function rowHtml(d) {
@@ -311,7 +330,7 @@ const SETS = (() => {
   return [
     { name: "Быстрый обед", who: "1 гость", items: [[soupA, 1], ["Самса", 1], [tea1, 1]] },
     { name: "Семейный ужин", who: "4 гостя", items: [[mainA, 2], [mainB, 1], [soupB, 1], [salA, 1], ["Лепёшка", 2], [tea2, 2]] },
-    { name: "Встреча с друзьями", who: "4–6 гостей", items: [[g1, 2], [g2, 1], [g3, 2], [salB, 1], ["Лепёшка", 3], ["RC Cola 1,5 л", 2]] },
+    { name: "Встреча с друзьями", who: "4–6 гостей", items: [[g1, 2], [g2, 1], [g3, 2], [salB, 1], ["Лепёшка", 3], ["Ар кола 1,5 л", 2]] },
     { name: "Чай и сладкое", who: "2 гостя", items: [[sw1, 2], [sw2, 1], [tea3, 2]] },
   ];
 })();
@@ -392,7 +411,7 @@ const SETS = (() => {
   const pool = MENU.filter((d) => ["main", "soup", "grill"].includes(d.cat));
   const items = dayShuffle(pool, 11).slice(0, 10); // свой набор блюд на каждый день
   const n = items.length, seg = (Math.PI * 2) / n, R = canvas.width / 2;
-  const colors = ["#3a7d35", "#ffffff", "#eef0ea", "#ffffff", "#3a7d35", "#eef0ea"];
+  const colors = ["#3a7d35", "#ffffff", "#ededed", "#ffffff", "#3a7d35", "#ededed"];
 
   ctx.translate(R, R);
   items.forEach((d, i) => {
