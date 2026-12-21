@@ -380,3 +380,66 @@ ALL = {"sakura": sakura, "love": love, "crown": crown,
 if __name__ == "__main__":
     for name in (sys.argv[1:] or ALL):
         ALL[name]()
+
+
+# ----------------------------------------------------------------- variants close to the reference
+def draw_wing(img, P0, k, rng, mirror=False):
+    lerp = lambda a, b, t: a + (b - a) * t
+    P1 = (P0[0] - 20 * k, P0[1] - 760 * k)
+    P2 = (P0[0] - 480 * k, P0[1] - 880 * k)
+    Lp = lambda t: lerp(540, 800, t / 0.8) if t < 0.8 else lerp(800, 700, (t - 0.8) / 0.2)
+    rows = [
+        (24, (0.0, 1.0), Lp, 76, 0.95, -0.06, 0),
+        (20, (0.02, 0.98), lambda t: 0.58 * Lp(t), 84, 0.98, -0.04, 10),
+        (18, (0.04, 0.96), lambda t: 280 + 40 * t, 90, 1.0, -0.03, 18),
+        (16, (0.06, 0.95), lambda t: 160 + 20 * t, 82, 1.0, -0.02, 22),
+    ]
+    for (n, (s0, s1), Lf, W, tone, bend, inset) in rows:
+        for t in np.linspace(s0, s1, n):
+            bx, by = bezier(P0, P1, P2, t)
+            ang = np.deg2rad(lerp(115, 208, t ** 1.1) + rng.uniform(-1.5, 1.5))
+            ox, oy = bx + np.cos(ang) * inset * k, by + np.sin(ang) * inset * k
+            if mirror:
+                ox, ang, b = 2 * C - ox, np.pi - ang, -bend
+            else:
+                b = bend
+            feather(img, ox, oy, ang, Lf(t) * k * rng.uniform(0.96, 1.04),
+                    W * (0.55 + 0.45 * k) * rng.uniform(0.94, 1.06), rng,
+                    bend=b, tone=tone * (0.94 + 0.06 * t))
+
+
+def angel_pair():
+    rng = np.random.default_rng(22)
+    img = 0.95 - 0.07 * sstep(0, 1, (YY + 0.5 * XX) / S) + 0.02 * (fbm(9, base=2) - 0.5)
+    draw_wing(img, (C - 70, 1560), 0.80, rng)
+    draw_wing(img, (C - 70, 1560), 0.80, rng, mirror=True)
+    img = 1 - (1 - img) * (1 - 0.25 * blur(img, 22))
+    fog = fbm(10, base=2) * sstep(0, 1, (YY - 300) / S)
+    img = img + (0.97 - img) * 0.30 * fog
+    finalize(img, "05_angel_alt.png", rim=0.05)
+
+
+def person_flat():
+    """Flat profile-placeholder look like the reference, with a tiny white crown."""
+    img = np.full((S, S), 0.62, np.float32) + 0.03 * (0.5 - YY / S)
+    head = np.clip(265 - np.hypot(XX - C, YY - 860) + 1, 0, 1)
+    body = np.clip((1 - np.hypot((XX - C) / 640, (YY - 1860) / 640)) * 640, 0, 1)
+    sil = np.maximum(head, body)
+    img = img * (1 - sil) + 0.25 * sil
+    ang = np.deg2rad(-8)
+    pts = [(-110, 0), (-135, -120), (-60, -62), (0, -140), (60, -62), (135, -120), (110, 0)]
+    cx, cy = C + 10, 575
+    rot = [(cx + x * np.cos(ang) - y * np.sin(ang), cy + x * np.sin(ang) + y * np.cos(ang)) for x, y in pts]
+    im = Image.new("L", (S, S), 0)
+    dr = ImageDraw.Draw(im)
+    dr.polygon(rot, fill=255)
+    for i in (1, 3, 5):
+        bx, by = rot[i]
+        dr.ellipse([bx - 14, by - 14, bx + 14, by + 14], fill=255)
+    cm = np.asarray(im, np.float32) / 255
+    img *= 1 - 0.25 * blur(shift(cm, 4, 14), 10)
+    img = img * (1 - cm) + (0.98 - 0.08 * sstep(cy - 150, cy, YY)) * cm
+    finalize(img, "03_crown_alt.png", rim=0.0)
+
+
+ALL.update({"angel_pair": angel_pair, "person_flat": person_flat})
