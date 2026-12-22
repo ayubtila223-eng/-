@@ -21,7 +21,7 @@ button:first-child{background:#fff;color:#14111f}
 </head>
 <body>
 <canvas id="c" width="1080" height="1920" role="img" aria-label="Забег четырёх шаров-флагов через вращающиеся кольца"></canvas>
-<nav><button id="again">Новый забег</button><button id="snd">Включить звук</button></nav>
+<nav><button id="again">Новый забег</button><button id="snd">Включить звук</button><button id="mus">Музыка: фонк</button></nav>
 <script>
 (() => {
 const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), TAU = Math.PI * 2;
@@ -150,38 +150,53 @@ function draw(v) {
 }
 
 /* ---------- звук: разгоняющийся «Горный король» + удары шариков ---------- */
-async function score() {
+async function score(mode = music) { // grieg | phonk | sfx
   const sr = 44100, ac = new OfflineAudioContext(2, Math.ceil(LEN * sr), sr), bus = ac.createDynamicsCompressor(); bus.threshold.value = -16; bus.ratio.value = 6; bus.connect(ac.destination);
   const nb = ac.createBuffer(1, sr * 2, sr), nd = nb.getChannelData(0), rn = RNG(3); for (let i = 0; i < nd.length; i++) nd[i] = rn() * 2 - 1;
   const osc = (type, f, t, d, v, o = {}) => { if (t >= LEN) return; const a = ac.createOscillator(), e = ac.createGain(), p = ac.createStereoPanner(); a.type = type; a.frequency.setValueAtTime(f, t); if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + d); p.pan.value = o.pan || 0;
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v, t + (o.at || .004)); e.gain.exponentialRampToValueAtTime(.0004, t + d); let x = a; if (o.lp) { const l = ac.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(o.lp, t); l.frequency.exponentialRampToValueAtTime(o.lp * .3, t + d); a.connect(l); x = l; } x.connect(e).connect(p).connect(bus); a.start(t); a.stop(t + d + .02); };
   const hiss = (t, d, v, type, f, to) => { if (t >= LEN) return; const a = ac.createBufferSource(), l = ac.createBiquadFilter(), e = ac.createGain(); a.buffer = nb; a.loop = true; l.type = type; l.frequency.setValueAtTime(f, t); if (to) l.frequency.exponentialRampToValueAtTime(to, t + d); e.gain.setValueAtTime(v, t); e.gain.exponentialRampToValueAtTime(.0005, t + d); a.connect(l).connect(e).connect(bus); a.start(t, (t * 7) % 1); a.stop(t + d); };
+  // фонк собственного сочинения: сетка 140 BPM привязана к взрыву, дроп попадает точно в него
+  const phonk = () => {
+    const ws = ac.createWaveShaper(), k = new Float32Array(1024); for (let i = 0; i < 1024; i++) k[i] = Math.tanh((i / 512 - 1) * 5); ws.curve = k; ws.oversample = '4x'; const dg = ac.createGain(), lp = ac.createBiquadFilter(); dg.gain.value = .42; lp.type = 'lowpass'; lp.frequency.value = 3200; ws.connect(lp).connect(dg).connect(bus);
+    const cw = ac.createWaveShaper(); cw.curve = k; const cg = ac.createGain(), bp = ac.createBiquadFilter(), dl = ac.createDelay(1), fb = ac.createGain(); bp.type = 'highpass'; bp.frequency.value = 480; cg.gain.value = .23; cw.connect(bp).connect(cg).connect(bus); dl.delayTime.value = 60 / 140 * .75; fb.gain.value = .28; cg.connect(dl).connect(fb).connect(bus);
+    const bell = (m, t, v) => [1, 1.503].forEach((q, j) => { const a = ac.createOscillator(), e = ac.createGain(); a.type = 'square'; a.frequency.value = N(m) * q; e.gain.setValueAtTime(v * (j ? .55 : 1), t); e.gain.exponentialRampToValueAtTime(v * .3, t + .06); e.gain.exponentialRampToValueAtTime(.001, t + .26); a.connect(e).connect(cw); a.start(t); a.stop(t + .28); });
+    const bass = (m, t, d) => { const a = ac.createOscillator(), e = ac.createGain(); a.frequency.setValueAtTime(N(m) * 2.2, t); a.frequency.exponentialRampToValueAtTime(N(m), t + .05); e.gain.setValueAtTime(.8, t); e.gain.setValueAtTime(.8, t + d * .6); e.gain.linearRampToValueAtTime(0, t + d); a.connect(e).connect(ws); a.start(t); a.stop(t + d + .01); };
+    const st = 60 / 140 / 4, mel = [0,_,0,3,_,0,_,-2, 0,_,5,_,3,_,-2,_, 0,_,0,3,_,0,_,7, _,6,_,3,_,0,-2,_], low = {0:30, 3:30, 6:33, 10:28, 16:30, 19:30, 22:35, 26:33, 29:28};
+    for (let n = -Math.floor(HIT / st); HIT + n * st < LEN - .02; n++) { const t = Math.max(0, HIT + n * st), i = ((n % 32) + 32) % 32, b = i % 16, calm = t > SLOW - .02 && t < HIT - .02, drop = t >= HIT - .02, m = mel[i];
+      if (m !== null && (!calm || b % 8 === 0)) { bell(66 + m, t, calm ? .12 : .34); if (drop) bell(78 + m, t, .2); }
+      if (calm) continue; if (low[i]) { bass(low[i], t, st * 2.7); osc('sine', 165, t, .16, .8, {to: 44}); }
+      if (b === 4 || b === 12) { hiss(t, .17, .5, 'bandpass', 1700); hiss(t, .09, .3, 'highpass', 3500); }
+      if (t > 1.2) hiss(t, b % 4 === 2 ? .12 : .035, b % 4 === 2 ? .2 : .1, 'highpass', 8000); if (n >= -Math.floor(HIT / st) && t > SLOW - st * 4) hiss(t, .06, .3, 'bandpass', 2200); } };
   const N = m => 440 * 2 ** ((m - 69) / 12), _ = null;
   const A = [0,2,3,5,7,3,7,_,6,2,6,_,5,1,5,_, 0,2,3,5,7,3,7,12,10,7,3,7,10,_,_,_], C = [7,9,11,12,14,11,14,_,15,11,15,_,14,11,14,_, 7,9,11,12,14,11,14,_,15,11,15,_,14,_,_,_], song = [...A, ...C, ...A, ...A];
   // темп растёт от 4 до ~10 нот в секунду; к замедлению приходим ровно на конец фразы
   const D = SLOW, r0 = 5.4, want = Math.round(D * 7.8 / 16) * 16, r1 = 2 * (want / D - r0) + r0, at = i => { const a = (r1 - r0) / (2 * D); return Math.abs(a) < 1e-6 ? i / r0 : (-r0 + Math.sqrt(r0 * r0 + 4 * a * i)) / (2 * a); };
-  for (let i = 0; i < want; i++) { const t = at(i), d = at(i + 1) - t, m = song[i % song.length], u = i / want, up = u > .5 ? 12 : 0;
+  if (mode === 'grieg') for (let i = 0; i < want; i++) { const t = at(i), d = at(i + 1) - t, m = song[i % song.length], u = i / want, up = u > .5 ? 12 : 0;
     if (m !== _) { osc('triangle', N(47 + m + up), t, .32, .34, {lp: 2600}); osc('square', N(47 + m + up), t, .16, .05 + .07 * u, {lp: 1800 + 2600 * u}); if (u > .5) osc('sawtooth', N(59 + m), t, .14, .05, {lp: 3400, pan: .3}); if (u > .75) osc('square', N(71 + m), t, .12, .035, {pan: -.3}); }
     const bar = i % 64 >= 32 && i % 128 < 64 ? 7 : 0; if (i % 2 === 0) osc('triangle', N(35 + bar + (i % 4 ? 7 : 0)), t, .22, .42, {lp: 700});
     if (u > .22 && i % 4 === 0) osc('sine', 130, t, .16, .75, {to: 42}); if (u > .22 && i % 4 === 2) hiss(t, .11, .22 + .1 * u, 'highpass', 1700); if (u > .45) hiss(t, .035, .10, 'highpass', 7500); }
   const pent = [0, 3, 5, 7, 10];
-  for (const e of S.ev) { const v = vidT(e.t); if (e.t > S.end) break; if (e.k === 4) { osc('sine', 900, v, .05, .06, {to: 500}); continue; } osc('sine', N(71 + pent[(e.k * 2 + S.ev.indexOf(e)) % 5]), v, .16, .10 + .07 * Math.min(1, e.v), {pan: Math.cos(e.an) * .5}); }
-  S.br.forEach((b, i) => { if (i === RINGS - 1) return; const t = b.t; hiss(t, .38, .5, 'highpass', 2600, 6000); osc('sine', 170, t, .25, .7, {to: 45}); [0, 7, 12].forEach((q, j) => osc('triangle', N(59 + i + q), t + j * .035, .4, .16)); });
+  for (const e of S.ev) { const v = vidT(e.t); if (e.t > S.end) break; if (e.k === 4) { osc('sine', 900, v, .05, .06, {to: 500}); continue; } if (mode !== 'grieg') { osc('sine', 1500, v, .045, .16, {to: 700, pan: Math.cos(e.an) * .5}); hiss(v, .03, .10, 'bandpass', 2400); continue; } osc('sine', N(71 + pent[(e.k * 2 + S.ev.indexOf(e)) % 5]), v, .16, .10 + .07 * Math.min(1, e.v), {pan: Math.cos(e.an) * .5}); }
+  S.br.forEach((b, i) => { if (i === RINGS - 1) return; const t = b.t; hiss(t, .38, .5, 'highpass', 2600, 6000); osc('sine', 170, t, .25, .7, {to: 45}); if (mode === 'grieg') [0, 7, 12].forEach((q, j) => osc('triangle', N(59 + i + q), t + j * .035, .4, .16)); });
   // замедление: сердце и нарастание
   hiss(SLOW, .5, .25, 'lowpass', 3000, 120); for (let t = SLOW + .15, d = .5; t < HIT - .12; t += d, d *= .84) { osc('sine', 78, t, .16, .95, {to: 42}); osc('sine', 70, t + d * .32, .13, .6, {to: 40}); }
-  { const a = ac.createOscillator(), e = ac.createGain(), l = ac.createBiquadFilter(); a.type = 'sawtooth'; l.type = 'lowpass'; l.frequency.setValueAtTime(200, SLOW); l.frequency.exponentialRampToValueAtTime(5000, HIT); a.frequency.setValueAtTime(N(35), SLOW); a.frequency.exponentialRampToValueAtTime(N(59), HIT); e.gain.setValueAtTime(.001, SLOW); e.gain.exponentialRampToValueAtTime(.2, HIT - .06); e.gain.linearRampToValueAtTime(0, HIT - .03); a.connect(l).connect(e).connect(bus); a.start(SLOW); a.stop(HIT); }
+  if (mode === 'sfx') hiss(SLOW, HIT - SLOW, .02, 'bandpass', 400, 5000); else { const a = ac.createOscillator(), e = ac.createGain(), l = ac.createBiquadFilter(); a.type = 'sawtooth'; l.type = 'lowpass'; l.frequency.setValueAtTime(200, SLOW); l.frequency.exponentialRampToValueAtTime(5000, HIT); a.frequency.setValueAtTime(N(35), SLOW); a.frequency.exponentialRampToValueAtTime(N(59), HIT); e.gain.setValueAtTime(.001, SLOW); e.gain.exponentialRampToValueAtTime(.2, HIT - .06); e.gain.linearRampToValueAtTime(0, HIT - .03); a.connect(l).connect(e).connect(bus); a.start(SLOW); a.stop(HIT); }
   hiss(HIT, 1.6, .8, 'highpass', 900, 5000); osc('sine', 150, HIT, 1.1, 1, {to: 30});
-  [[0, 47], [.0, 59], [0, 66], [0, 71], [0, 75]].forEach(([d, m]) => osc('sawtooth', N(m), HIT + d, 1.1, .13, {lp: 5000}));
-  const fan = HIT + .68; [[0, 71], [.13, 75], [.26, 78], [.39, 83], [.65, 78], [.78, 83]].forEach(([d, m], i) => [0, -12, -5].forEach(q => { osc('square', N(m + q), fan + d, i === 5 ? 1.9 : .2, .075, {lp: 4500}); osc('triangle', N(m + q), fan + d, i === 5 ? 1.9 : .2, .14); })); [0, .39, .78].forEach(d => { osc('sine', 130, fan + d, .25, .8, {to: 42}); hiss(fan + d, .2, .25, 'highpass', 2000); });
+  if (mode === 'grieg') [[0, 47], [.0, 59], [0, 66], [0, 71], [0, 75]].forEach(([d, m]) => osc('sawtooth', N(m), HIT + d, 1.1, .13, {lp: 5000}));
+  if (mode === 'phonk') phonk();
+  const fan = HIT + .68; if (mode === 'grieg') [[0, 71], [.13, 75], [.26, 78], [.39, 83], [.65, 78], [.78, 83]].forEach(([d, m], i) => [0, -12, -5].forEach(q => { osc('square', N(m + q), fan + d, i === 5 ? 1.9 : .2, .075, {lp: 4500}); osc('triangle', N(m + q), fan + d, i === 5 ? 1.9 : .2, .14); })); if (mode === 'grieg') [0, .39, .78].forEach(d => { osc('sine', 130, fan + d, .25, .8, {to: 42}); hiss(fan + d, .2, .25, 'highpass', 2000); });
   return ac.startRendering();
 }
 
 /* ---------- страница ---------- */
+let music = 'phonk'; const NAMES = {phonk: 'Музыка: фонк', grieg: 'Музыка: классика', sfx: 'Без музыки'};
 let v0 = 0, live = true, last = 0, ac, node, sound = false, job = 0;
 const stop = () => { if (node) { try { node.stop(); } catch {} node = null; } };
 async function play() { const my = ++job; stop(); if (!sound) return; const b = await score(); if (my !== job) return; node = ac.createBufferSource(); node.buffer = b; node.connect(ac.destination); node.start(0, 0); v0 = 0; }
 const next = () => { load(find(Math.random() * 1e9 | 0)); v0 = 0; play(); };
 $('again').onclick = next;
+$('mus').onclick = () => { music = {phonk: 'grieg', grieg: 'sfx', sfx: 'phonk'}[music]; $('mus').textContent = NAMES[music]; v0 = 0; play(); };
 $('snd').onclick = async () => { ac ||= new AudioContext(); await ac.resume(); sound = !sound; $('snd').textContent = sound ? 'Выключить звук' : 'Включить звук'; v0 = 0; play(); };
 const loop = ms => { if (!live) return; requestAnimationFrame(loop); const dt = Math.min(.1, (ms - last) / 1000); last = ms; v0 += dt; if (v0 >= LEN) next(); draw(v0); };
 load(find(20261222));
