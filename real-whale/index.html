@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Горбатый кит</title>
+<meta name="claude:search" content="A documentary-style 32-second WebGL animation of a humpback whale and her calf in open blue water: sun shafts, caustics on scarred skin, a view from below against the surface, a close pass by the eye. Everything is procedural. Drag to look around, scrub, pause, turn on synthesised whale song. Also: realistic whale, underwater film, ocean scene.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#032136;color:#eef7fb;font:16px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+footer{position:fixed;inset:auto 0 0;padding:16px max(16px,3vw);display:flex;align-items:center;gap:8px;transition:opacity .6s}
+body.idle footer{opacity:0}
+body.idle canvas{cursor:none}
+h1{font-size:17px;font-weight:500;margin:0 8px 0 0;white-space:nowrap}
+input{flex:1;height:44px;margin:0;accent-color:#eef7fb;cursor:pointer}
+button{height:44px;padding:0 14px;border:0;border-radius:22px;background:#06283fcc;color:inherit;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+button:hover{background:#0d3d5ccc}
+:focus-visible{outline:2px solid #eef7fb;outline-offset:2px}
+#err{position:fixed;inset:0;display:grid;place-items:center;padding:24px;margin:0;text-align:center}
+#err[hidden]{display:none}
+@media(max-width:600px){footer{flex-wrap:wrap}h1{flex:1 0 100%}#full{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Горбатый кит с детёнышем плывут в толще океана в лучах солнца"></canvas>
+<p id="err">Кит всплывает из глубины…</p>
+<footer>
+  <h1>Горбатый кит</h1>
+  <button id="play">Пауза</button>
+  <input id="seek" type="range" min="0" max="32" step="0.01" value="0" aria-label="Момент анимации">
+  <button id="snd">Включить звук</button>
+  <button id="full">Во весь экран</button>
+</footer>
+<script>
+{
+const T = 32, $ = id => document.getElementById(id), cv = $('c');
+const gl = cv.getContext('webgl2', {antialias:false, alpha:false, powerPreference:'high-performance', preserveDrawingBuffer:true});
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const mix = (a, b, k) => a + (b - a) * k;
+let seed = 11;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+function curve(K, t) { // гладкая кривая через ключи [t, ...]
+  const n = K.length; let i = 0; while (i < n - 2 && K[i + 1][0] <= t) i++;
+  const a = K[Math.max(i - 1, 0)], b = K[i], c = K[i + 1], d = K[Math.min(i + 2, n - 1)], h = c[0] - b[0], u = clamp((t - b[0]) / h), v = u * u, w = v * u;
+  return b.slice(1).map((p, j) => { const q = c[j + 1]; return (2*w-3*v+1)*p + (w-2*v+u)*(q-a[j+1])/(c[0]-a[0])*h + (3*v-2*w)*q + (w-v)*(d[j+1]-p)/(d[0]-b[0])*h; });
+}
+
+/* ===== анатомия: поле расстояний, из него строится цельная сетка ===== */
+const PROF = [ // x, спина, брюхо, полуширина
+  [-3.1,.03,-.02,.03],[-2.8,.09,-.07,.07],[-2.5,.17,-.14,.105],[-2.1,.255,-.225,.18],[-1.6,.35,-.34,.31],[-1,.45,-.48,.46],[-.3,.54,-.63,.60],
+  [.4,.57,-.73,.68],[1,.53,-.76,.67],[1.5,.45,-.73,.61],[2,.34,-.65,.52],[2.45,.235,-.52,.40],[2.75,.15,-.38,.28],[2.92,.08,-.25,.17],[3.02,.0,-.13,.06]];
+const LN = 512, LUT = Array.from({length: LN + 1}, (_, i) => curve(PROF, -3.1 + 6.12 * i / LN));
+const prof = x => { const f = clamp((x + 3.1) / 6.12) * LN, i = Math.min(LN - 1, f | 0), k = f - i, a = LUT[i], b = LUT[i + 1]; return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)]; };
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+const mouth = x => -.055 - .06 * smooth(3, 2, x) - .30 * smooth(1.98, 1.5, x) + .05 * Math.sin((x - 1.6) * 2.4);
+const KNOB = []; // бугорки на верхней челюсти и подбородке
+for (let i = 0; i < 9; i++) KNOB.push([1.95 + i * .108, 0, .55]);
+for (let i = 0; i < 7; i++) KNOB.push([2.0 + i * .125, .24, .5]);
+for (let i = 0; i < 6; i++) KNOB.push([1.98 + i * .15, 1, .45]);
+const KN = KNOB.map(([x, row]) => { const [t, b, w] = prof(x), c = (t + b) / 2;
+  if (row === 1) { const y = mouth(x) - .11 - .05 * Math.sin(x * 9), q = (y - c) / ((t - b) / 2); return [x, y, w * Math.sqrt(1 - q * q)]; }
+  if (row === 0) return [x, t - .015, 0];
+  const y = mix(t, mouth(x), .48), q = (y - c) / ((t - b) / 2); return [x, y, w * .9 * Math.sqrt(Math.max(0, 1 - q * q))]; });
+function sdf(x, y, z) { z = Math.abs(z);
+  // туловище
+  const [t, b, w0] = prof(x), c = (t + b) / 2 - .05 * smooth(-.8, .6, x), up = y > c;
+  let w = w0; const m = mouth(x), hd = smooth(1.35, 1.8, x);
+  w *= 1 - hd * .13 * smooth(m - .02, m + .05, y);                       // верхняя челюсть уже нижней
+  const h = up ? t - c : c - b, pw = up ? 2 + .25 * hd : 2.15;
+  const q = Math.pow(Math.pow(Math.abs(y - c) / h, pw) + Math.pow(z / w, pw), 1 / pw);
+  let d = (q - 1) * Math.min(h, w); const ex = Math.max(x - 3.02, -3.1 - x, 0); if (ex) d = Math.hypot(Math.max(d, 0), ex);
+  // спинной плавник на горбике
+  if (x < .2 && x > -2 && y > .1) {
+    const k = (x + 1.32) / .62, top = t + .17 * Math.pow(clamp(1 - Math.max(0, x + 1.18) / .62), 1.7) * smooth(-1.46, -1.18, x);
+    d = smin(d, Math.max(z - .055 * clamp(1.4 - (y - t) * 5), y - top, Math.abs(k) - 1.1), .1);
+  }
+  // позвонки на хвостовом стебле
+  if (x < -1.35 && x > -2.6 && y > 0) d -= .012 * smooth(.09, .0, z) * (.5 + .5 * Math.cos(x * 30)) * smooth(-1.35, -1.6, x);
+  // грудной плавник
+  if (z > .2 && x > -1.4 && x < 2) {
+    const u = clamp((z - .42) / 1.78), over = Math.max(z - 2.2, 0);
+    const xc = 1.12 - .12 * u - .62 * u * u, yc = -.44 - .32 * u + .1 * u * u, tip = Math.sqrt(Math.max(1e-3, 1 - Math.pow(u, 5)));
+    const ch = (.245 - .1 * u + .03 * Math.sin(u * 3.1)) * tip, dx = x - xc;
+    const cf = ch + (dx > 0 ? .022 * Math.pow(Math.abs(Math.sin(u * 15.5 + .4)), .7) * smooth(.12, .3, u) * tip : 0);
+    const th = (.078 - .045 * u) * tip * (dx > 0 ? 1 : 1 - .35 * clamp(-dx / ch)) + .004, r = Math.hypot(dx / cf, (y - yc) / th);
+    d = smin(d, Math.hypot(Math.max((r - 1) * th, -th), over) * (r > 1 || over ? 1 : -1), .13);
+  }
+  // хвостовой плавник
+  if (x < -2.1) {
+    const u = clamp(z / 1.06), over = Math.max(z - 1.06, 0), tip = Math.sqrt(Math.max(1e-3, 1 - Math.pow(u, 6)));
+    const le = -2.5 - .72 * Math.pow(u, 1.35), te = -3.06 - .13 * Math.sin(u * 3.0) - .17 * u + .15 * Math.exp(-u * 13) + .011 * Math.sin(u * 46) * smooth(.08, .2, u);
+    const xc = (le + te) / 2, ch = Math.max(.02, (le - te) / 2) * tip, yc = .01 + .05 * u * u;
+    const th = (.062 - .042 * u) * tip * (x > xc ? 1 : 1 - .6 * clamp((xc - x) / ch)) + .005, r = Math.hypot((x - xc) / ch, (y - yc) / th);
+    d = smin(d, Math.hypot(Math.max((r - 1) * th, -th), over) * (r > 1 || over ? 1 : -1), .12);
+  }
+  if (x > 1.2) {
+    for (const k of KN) { const a = x - k[0], e = y - k[1], f = z - k[2], l = a*a + e*e + f*f; if (l < .02) d = smin(d, Math.sqrt(l) - .026, .05); }
+    const a = x - 1.62, e = y + .235, f = z - .545, l = Math.sqrt(a*a*.6 + e*e + f*f); if (l < .3) d = smin(d, l - .066, .09); // веко
+    d -= .035 * Math.exp(-((x - 1.72) ** 2 / .035 + z * z / .012)) * smooth(.2, .35, y);                             // дыхало
+  }
+  return d;
+}
+function mesh() { // surface nets, считаем только блоки рядом с поверхностью
+  const s = .0235, B = 8, X0 = -3.5, Y0 = -1.0, Z0 = -2.35, nx = 36 * B, ny = 15 * B, nz = 25 * B, id = (i, j, k) => (i * ny + j) * nz + k;
+  const V = new Float32Array(nx * ny * nz).fill(9), hot = [];
+  for (let a = 0; a < nx / B; a++) for (let b = 0; b < ny / B; b++) for (let c = 0; c < nz / B; c++) {
+    if (Math.abs(sdf(X0 + (a + .5) * B * s, Y0 + (b + .5) * B * s, Z0 + (c + .5) * B * s)) > B * s * 1.7) continue;
+    hot.push([a, b, c]);
+    for (let i = a * B; i < a * B + B; i++) for (let j = b * B; j < b * B + B; j++) for (let k = c * B; k < c * B + B; k++) V[id(i, j, k)] = sdf(X0 + i * s, Y0 + j * s, Z0 + k * s);
+  }
+  const at = new Int32Array(V.length).fill(-1), P = [], I = [];
+  const go = f => { for (const [a, b, c] of hot) for (let i = a * B; i < a * B + B; i++) for (let j = b * B; j < b * B + B; j++) for (let k = c * B; k < c * B + B; k++) if (i && j && k && i < nx - 1 && j < ny - 1 && k < nz - 1) f(i, j, k); };
+  const EG = []; for (let a = 0; a < 8; a++) for (const e of [1, 2, 4]) if (!(a & e)) EG.push([a, a | e]);
+  go((i, j, k) => {
+    const v = []; let m = 0; for (let q = 0; q < 8; q++) { const g = V[id(i + (q & 1), j + (q >> 1 & 1), k + (q >> 2))]; if (g > 8) return; v.push(g); if (g < 0) m |= 1 << q; }
+    if (!m || m === 255) return; let x = 0, y = 0, z = 0, n = 0;
+    for (const [a, b] of EG) if ((v[a] < 0) !== (v[b] < 0)) { const f = v[a] / (v[a] - v[b]); x += mix(a & 1, b & 1, f); y += mix(a >> 1 & 1, b >> 1 & 1, f); z += mix(a >> 2, b >> 2, f); n++; }
+    at[id(i, j, k)] = P.length / 3; P.push(X0 + (i + x / n) * s, Y0 + (j + y / n) * s, Z0 + (k + z / n) * s);
+  });
+  go((i, j, k) => { const v = V[id(i, j, k)]; if (v > 8) return;
+    const quad = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; f ? I.push(a, b, c, a, c, d) : I.push(a, c, b, a, d, c); };
+    const g = (w, a, b, c, d) => { if (w < 8 && (v < 0) !== (w < 0)) quad(at[a], at[b], at[c], at[d], v < 0); };
+    g(V[id(i+1,j,k)], id(i,j-1,k-1), id(i,j,k-1), id(i,j,k), id(i,j-1,k));
+    g(V[id(i,j+1,k)], id(i-1,j,k-1), id(i-1,j,k), id(i,j,k), id(i,j,k-1));
+    g(V[id(i,j,k+1)], id(i-1,j-1,k), id(i,j-1,k), id(i,j,k), id(i-1,j,k)); });
+  const N = P.length / 3, D = new Float32Array(N * 7), e = .012;
+  for (let i = 0; i < N; i++) { const x = P[i*3], y = P[i*3+1], z = P[i*3+2];
+    let a = sdf(x+e,y,z)-sdf(x-e,y,z), b = sdf(x,y+e,z)-sdf(x,y-e,z), c = sdf(x,y,z+e)-sdf(x,y,z-e); const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l;
+    let ao = 0; for (const r of [.06, .16, .34]) ao += clamp(1 - Math.max(0, sdf(x+a*r, y+b*r, z+c*r)) / r) / 3;
+    D.set([x, y, z, a, b, c, 1 - ao * .85], i * 7); }
+  return {D, I: new Uint32Array(I)};
+}
+
+/* ===== шейдеры ===== */
+const H = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2DShadow;
+uniform float t; uniform vec3 eye; uniform mat4 vp,lvp;
+const vec3 SUN=vec3(.2286,.9340,.2742); const vec3 EXT=vec3(.200,.066,.046); const float TOP=6.;
+vec3 scat(vec3 d){
+  vec3 c=mix(vec3(.0015,.013,.034),vec3(.007,.082,.165),smoothstep(-.95,.2,d.y));
+  c=mix(c,vec3(.040,.26,.40),pow(smoothstep(-.1,1.,d.y),1.5));
+  float s=max(dot(d,SUN),0.); return c+vec3(.05,.17,.19)*pow(s,5.)*.7+vec3(.22,.36,.34)*pow(s,40.)*.6;}
+`;
+const POSE = `
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in float aO;
+uniform vec3 root; uniform mat3 rot; uniform vec4 sw; uniform vec2 pec; // sw: фаза, размах, поворот, масштаб
+vec3 bendy(vec3 p){
+  float z=abs(p.z),w=smoothstep(.40,1.0,z)*smoothstep(-1.2,-.5,p.x);
+  float a=(pec.x+.12*(z-.4)*pec.y)*w, dz=z-.42,dy=p.y+.44;
+  p.y=mix(p.y,-.44+dy*cos(a)+dz*sin(a),w); p.z=mix(p.z,sign(p.z)*(.42+dz*cos(a)-dy*sin(a)),w);
+  p.x+=w*dz*pec.y*.12;
+  float f=smoothstep(-2.25,-2.75,p.x); // хвостовая лопасть запаздывает
+  float fa=f*.42*sw.y*cos(sw.x-3.1*.8-.9); float fx=p.x+2.5; p.y+=fx*sin(fa)*f; p.y-=.10*f*p.z*p.z*sin(sw.x-2.9)*sw.y;
+  float k=smoothstep(1.4,-3.1,p.x),A=.56*k*k*sw.y+.018*sw.y, ph=sw.x+p.x*.8;
+  float c=A*sin(ph), s=A*.8*cos(ph)-.24*k*sw.y*sin(ph), q=1./sqrt(1.+s*s);
+  float x=p.x; p=vec3(x-s*q*p.y,c+q*p.y,p.z);
+  float y=sw.z*x; return vec3(p.x-y*p.z,p.y,p.z+.5*sw.z*x*x);}
+void pose(out vec3 P,out vec3 N){
+  vec3 a=normalize(abs(aN.y)<.9?cross(aN,vec3(0,1,0)):cross(aN,vec3(1,0,0))),b=cross(aN,a); const float e=.01;
+  vec3 p=bendy(aP); N=normalize(rot*cross(bendy(aP+a*e)-p,bendy(aP+b*e)-p)); P=root+rot*p*sw.w;}
+`;
+const LIGHT = `
+uniform sampler2D cau; uniform sampler2DShadow shm;
+float caus(vec3 p,float l){vec2 q=(p.xz-SUN.xz/SUN.y*(p.y-TOP))*.155;return textureLod(cau,q,l).r;}
+float shade(vec3 p,float b){vec4 q=lvp*vec4(p,1.);vec3 s=q.xyz*.5+.5;if(any(lessThan(s.xy,vec2(.01)))||any(greaterThan(s.xy,vec2(.99))))return 1.;s.z-=b;
+  float r=0.;for(int i=0;i<4;i++)r+=texture(shm,vec3(s.xy+(vec2(i&1,i>>1)-.5)*.0016,s.z));return r*.25;}
+`;
+const FS_WHALE = H + LIGHT + `
+in vec3 W,N,R; in float O; out vec4 o; uniform float calf;
+uint hs(uvec3 q){q=q*uvec3(1597334677u,3812015801u,2798796415u);uint n=q.x^q.y^q.z;n*=1597334677u;return n^(n>>15);}
+float h3(ivec3 p){return float(hs(uvec3(p+4096))&0xffffffu)/16777215.;}
+float vn(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=fract(p);f=f*f*(3.-2.*f);
+  #define C(a,b,c) h3(i+ivec3(a,b,c))
+  return mix(mix(mix(C(0,0,0),C(1,0,0),f.x),mix(C(0,1,0),C(1,1,0),f.x),f.y),mix(mix(C(0,0,1),C(1,0,1),f.x),mix(C(0,1,1),C(1,1,1),f.x),f.y),f.z);}
+float fbm(vec3 p){return .53*vn(p)+.27*vn(p*2.03+5.)+.13*vn(p*4.1+9.)+.07*vn(p*8.3);}
+float mouth(float x){return -.055-.06*smoothstep(3.,2.,x)-.30*smoothstep(1.98,1.5,x)+.05*sin((x-1.6)*2.4);}
+float pecW(vec3 p){return smoothstep(.62,.78,abs(p.z))*smoothstep(-1.4,-.6,p.x);}
+float flk(vec3 p){return smoothstep(-2.45,-2.7,p.x);}
+vec2 pleat(vec3 p){ // борозды: x — рисунок, y — маска
+  float a=atan(abs(p.z),-(p.y+.12)), k=a*11.5+.35*vn(vec3(p.x*1.6,a*2.,1.));
+  float m=smoothstep(1.52,1.30,a+.25*smoothstep(1.4,-.3,p.x))*smoothstep(-.45,.25,p.x+.5*(vn(vec3(floor(k),3.,4.))-.5))*smoothstep(2.93,2.6,p.x)*(1.-pecW(p));
+  m*=smoothstep(-.03,-.10,p.y-mix(-.16,mouth(p.x),smoothstep(1.0,1.5,p.x)));
+  float g=abs(fract(k)-.5)*2.; return vec2(smoothstep(.72,1.,g),m);}
+float barn(vec3 p,float s,out float id){ // ракушки: ячейки
+  vec3 q=p*s;ivec3 b=ivec3(floor(q));float d=9.;id=0.;for(int i=0;i<27;i++){ivec3 c=b+ivec3(i%3,i/3%3,i/9)-1;float r=h3(c);vec3 u=vec3(c)+.2+.6*vec3(r,h3(c+71),h3(c+137));float l=length(q-u)/(.45+.75*h3(c+211))+step(h3(c+307),.45)*3.;if(l<d){d=l;id=r;}}return d;}
+float barnMask(vec3 p){float c=smoothstep(2.35,2.95,p.x)*.55*smoothstep(-.05,-.35,p.y)+smoothstep(.09,.0,abs(p.y-mouth(p.x)+.13))*smoothstep(1.9,2.3,p.x)*.4;
+  c+=pecW(p)*smoothstep(.02,.16,p.x-(1.12-.12*(abs(p.z)-.42)/1.78-.62*pow((abs(p.z)-.42)/1.78,2.)))*.38; c+=flk(p)*.12;
+  return smoothstep(.62,.76,vn(p*6.+2.)*.8+c*.68)*step(.01,c);}
+float hgt(vec3 p){
+  vec2 g=pleat(p); float h=-.020*g.x*g.y;
+  h+=.0050*(vn(p*vec3(9.,26.,26.))-.5)+.0024*(vn(p*vec3(34.,60.,60.))-.5)+.0011*(vn(p*150.)-.5);
+  if(p.x>1.3){float m=p.y-mouth(p.x);h-=.022*exp(-m*m*2600.)*smoothstep(1.46,1.6,p.x)*(1.-g.y);}
+  float bm=barnMask(p)*(1.-calf); if(bm>.01){float id,d=barn(p,52.,id);h+=bm*.008*smoothstep(.5,.15,d)*(1.-.8*smoothstep(.2,.08,d));}
+  return h;}
+void main(){
+  vec3 n=normalize(N),V=normalize(eye-W); float dist=length(eye-W);
+  vec3 dx=dFdx(R),dy=dFdy(R),px=dFdx(W),py=dFdy(W);
+  float fade=smoothstep(.05,.008,max(length(dx),length(dy)));
+  float h0=hgt(R),hx=(hgt(R+dx)-h0)*fade,hy=(hgt(R+dy)-h0)*fade; vec3 r1=cross(py,n),r2=cross(n,px);float det=dot(px,r1);
+  if(abs(det)>1e-12)n=normalize(abs(det)*n-sign(det)*(hx*r1+hy*r2)*1.);
+  /* окраска */
+  float pw=pecW(R),fl=flk(R),lo=smoothstep(.0,-.55,N.y); vec3 p=R; float big=fbm(p*2.1+3.),mid=fbm(p*7.),fine=fbm(p*23.);
+  vec3 dark=mix(vec3(.030,.037,.045),vec3(.085,.094,.102),smoothstep(.3,.75,mid*.6+fine*.4)); dark*=.62+.60*big;
+  vec3 pale=mix(vec3(.32,.335,.33),vec3(.52,.53,.51),fine);
+  float a=atan(abs(p.z),-(p.y+.12));
+  float belly=smoothstep(1.05,.45,a+(big-.5)*1.7+(mid-.5)*.9)*(1.-pw)*(1.-fl)*smoothstep(-2.,-.6,p.x)*.72;
+  float under=smoothstep(.25,-.25,normalize(N).y*0.+(p.y-( -.44-.32*(abs(p.z)-.42)/1.78+.1*pow((abs(p.z)-.42)/1.78,2.)))*22.);
+  float pecp=pw*mix(smoothstep(.52,.64,big*.5+mid*.55+.10*smoothstep(1.,2.,abs(p.z))),.93,under);
+  float fu=fl*smoothstep(.02,-.02,p.y-.01-.05*p.z*p.z)*smoothstep(.40,.55,mid*.5+big*.5+.12-.30*smoothstep(-2.95,-3.2,p.x+.16*abs(p.z)));
+  float w=clamp(belly+pecp+fu*.85,0.,1.); vec3 al=mix(dark,pale,w);
+  vec2 g=pleat(p); al*=1.-.62*g.x*g.y;
+  // шрамы и царапины
+  float sc=0.;for(int i=0;i<4;i++){float f=float(i);float an=f*1.13+.4;vec2 q=vec2(p.x*cos(an)+p.y*1.4*sin(an),-p.x*sin(an)+p.y*1.4*cos(an))+.30*vn(p*1.7+f*7.);
+    vec2 cl=vec2(q.x*1.1,q.y*(9.+3.*f));ivec3 ic=ivec3(floor(cl),i*5+int(p.z>0.));float r=h3(ic);vec2 fr=fract(cl)-.5;sc+=step(.86,r)*smoothstep(.055,.0,abs(fr.y-(r-.9)*3.))*smoothstep(.5,.2,abs(fr.x))*(.4+.6*h3(ic+9));}
+  al=mix(al,vec3(.30,.32,.32),min(sc,1.)*.24*(1.-w)*(1.-calf*.7)*fade);
+  float sp=smoothstep(.70,.80,vn(p*13.)*.7+vn(p*31.)*.35);al=mix(al,vec3(.28,.30,.29),sp*.13*(1.-w));
+  float bm=barnMask(p)*(1.-calf);if(bm>.01){float id,d=barn(p,52.,id);al=mix(al,mix(vec3(.42,.41,.35),vec3(.60,.58,.50),id)*(1.-.7*smoothstep(.2,.08,d)),bm*smoothstep(.52,.34,d));}
+  if(p.x>1.4){float m=p.y-mouth(p.x);al*=1.-.75*exp(-m*m*2200.)*smoothstep(1.44,1.6,p.x);}
+  /* глаз */
+  vec2 ec=vec2(p.x-1.625,p.y+.232);ec.y+=ec.x*.18;float er=length(ec*vec2(.80,1.35)),gls=0.;
+  if(abs(p.z)>.3&&er<.16){float lid=smoothstep(.036,.032,er);
+    al=mix(al,vec3(.15,.155,.155)*(.6+.8*mid),smoothstep(.10,.05,er)*.8); al*=1.-.75*smoothstep(.012,.0,abs(er-.040))-.4*smoothstep(.008,.0,abs(er-.062));
+    al=mix(al,mix(vec3(.002),vec3(.06,.035,.018),smoothstep(.014,.030,er)),lid);gls=lid;n=normalize(mix(n,normalize(N)+vec3(ec*9.,0.),lid));}
+  /* свет */
+  float ndl=dot(n,SUN),wr=max((ndl+.15)/1.15,0.); float sh=shade(W+normalize(N)*.03,.0015);
+  float cz=caus(W,clamp(dist*.18-.4,0.,4.)); float dep=TOP-W.y; vec3 sun=vec3(1.05,1.12,1.02)*exp(-dep*EXT*.75)*(.42+1.5*cz);
+  vec3 amb=mix(vec3(.012,.052,.082),vec3(.10,.30,.40),pow(.5+.5*n.y,1.3))*O;
+  vec3 c=al*(sun*wr*sh*2.5+amb*1.9);
+  vec3 Hf=normalize(SUN+V);float nh=max(dot(n,Hf),0.),fr=pow(1.-max(dot(n,V),0.),4.);
+  c+=sun*sh*max(ndl,0.)*(.05*pow(nh,24.)+.05*pow(nh,120.))*(1.-.6*w); c+=scat(reflect(-V,n))*fr*.22*O*(1.-gls);
+  c+=gls*(sun*pow(nh,300.)*3.+scat(reflect(-V,n))*.10+vec3(.9,1.1,1.1)*.7*smoothstep(.0065,.003,length(ec-vec2(.011,.012))));
+  vec3 T3=exp(-dist*EXT); o=vec4(c*T3+scat(-V)*(1.-exp(-dist*vec3(.11,.085,.075))),1.);}`;
+const VS_WHALE = H + POSE + `out vec3 W,N,R;out float O;void main(){pose(W,N);R=aP;O=aO;gl_Position=vp*vec4(W,1.);}`;
+const VS_SHD = H + POSE + `void main(){vec3 a,b;pose(a,b);gl_Position=lvp*vec4(a,1.);}`;
+const FS_NIL = `#version 300 es
+precision highp float;out vec4 o;void main(){o=vec4(1.);}`;
+const VS_Q = `#version 300 es
+out vec2 uv;void main(){vec2 p=vec2(gl_VertexID<<1&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,1.,1.);}`;
+const FS_CAU = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform float t;
+void main(){float s=0.;for(int k=0;k<2;k++){vec2 p=mod(uv*6.28318*(k==0?1.:2.),6.28318)-250.+float(k)*3.;vec2 i=p;float c=1.;
+  for(int n=0;n<5;n++){float q=(t*.42+float(k)*7.)*(1.-(3.5/float(n+1)));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.005),p.y/(cos(i.y+q)/.005)));}
+  c/=5.;c=1.17-pow(c,1.4);s+=pow(abs(c),8.)*(k==0?.75:.35);}
+  o=vec4(min(s,2.5),0.,0.,1.);}`;
+const FS_BG = H + `in vec2 uv;out vec4 o;uniform vec3 A,U,F;uniform vec2 fv;
+vec2 gw(vec2 p){vec2 g=vec2(0.);float a=.075,f=.55;for(int i=0;i<9;i++){float an=float(i)*2.4+.5;vec2 k=vec2(cos(an),sin(an))*f;float ph=dot(p,k)+t*sqrt(f)*1.55+float(i)*1.7;
+  g+=k*a*cos(ph+.6*sin(dot(p,k.yx*.63)+float(i)));f*=1.42;a*=.66;}return g;}
+void main(){vec2 s=uv*2.-1.;vec3 d=normalize(F+A*s.x*fv.x+U*s.y*fv.y),c=scat(d);
+  if(d.y>.02){float r=(TOP-eye.y)/d.y;vec2 q=eye.xz+d.xz*r;vec3 S=vec3(0.);
+    vec2 g=gw(q)*1.15/(1.+r*.035);vec3 n=normalize(vec3(g.x,-1.,g.y));vec3 f=refract(d,n,1.333);
+    if(dot(f,f)>.01){float m=max(dot(f,normalize(vec3(.30,.89,.35))),0.);float fr=smoothstep(.0,.30,f.y);
+      S=mix(scat(reflect(d,n))*1.1,mix(vec3(.42,.66,.80),vec3(.30,.56,.80),f.y)*1.15,fr)+vec3(1.,.96,.86)*(pow(m,420.)*26.+pow(m,36.)*1.5+pow(m,6.)*.25);}
+    else S=scat(reflect(d,n))*1.25;
+    vec3 k=exp(-r*EXT*.85); c=mix(c,S,k*smoothstep(.02,.16,d.y));}
+  o=vec4(c,1.);}`;
+const VS_SNOW = H + `layout(location=0) in vec4 a;uniform float px;uniform vec3 fw;out vec4 col;out float bl;
+void main(){vec3 L=vec3(9.,6.,9.),p=a.xyz*L*2.+vec3(.05*t,-.045*t,.03*t)+.05*sin(vec3(t*.5,t*.37,t*.43)+a.yzx*40.);p=eye+mod(p-eye+L,L*2.)-L;
+  float d=length(p-eye);gl_Position=vp*vec4(p,1.);float w=max(gl_Position.w,.05);
+  float sz=(.0045+.009*pow(a.w,8.))*px/w,co=px*.0075*abs(1.-3.2/w)/1.6;co=min(co,px*.022);float s=max(sz,1.2)+co;gl_PointSize=s;bl=clamp(co/s,0.,1.);
+  float e=min(1.,(sz*sz)/(s*s)*2.2);col=vec4((scat(normalize(p-eye))*2.2+vec3(.12,.2,.21))*e*exp(-d*.16)*smoothstep(.25,.7,w)*(.5+a.w),1.);}`;
+const FS_SNOW = `#version 300 es
+precision highp float;in vec4 col;in float bl;out vec4 o;void main(){float d=length(gl_PointCoord*2.-1.);o=vec4(col.rgb*smoothstep(1.,mix(.2,.82,bl),d),1.);}`;
+const FS_VOL = H + LIGHT + `in vec2 uv;out vec4 o;uniform vec3 A,U,F;uniform vec2 fv;uniform sampler2D dep;
+void main(){vec2 s=uv*2.-1.;vec3 v=F+A*s.x*fv.x+U*s.y*fv.y;float vl=length(v);vec3 d=v/vl;float z=texture(dep,uv).r,n=.05,f=120.;
+  float m=min(2.*n*f/(f+n-(z*2.-1.)*(f-n))*vl,17.);if(d.y>.01)m=min(m,(TOP-eye.y)/d.y);
+  const int K=30;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),q=0.;vec3 L=vec3(0.);
+  for(int i=0;i<K;i++){float x=(float(i)+j)/float(K);x=x*x*.6+x*.4;float r=x*m;vec3 p=eye+d*r;float c=caus(p,2.2);c=smoothstep(.10,.85,c);
+    float dt=m*(1.2*(float(i)+j)/float(K)+.4)/float(K);L+=(c*1.35+.05)*shade(p,.003)*exp(-r*EXT*1.1-(TOP-p.y)*EXT*.8)*dt;}
+  float mu=dot(d,SUN),ph=.35+1.7*pow(.5+.5*mu,4.);o=vec4(L*vec3(.040,.098,.118)*ph,1.);}`;
+const FS_BLUR = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D S;uniform vec2 dir;uniform float cut,k;
+void main(){vec3 c=vec3(0.);float W=0.;for(int i=-4;i<=4;i++){float w=exp(-float(i*i)*k);c+=max(min(texture(S,uv+dir*float(i)).rgb,vec3(8.))-cut,0.)*w;W+=w;}o=vec4(c/W,1.);}`;
+const FS_OUT = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D S,Vo,B;uniform float t,fade,ex;
+vec3 grade(vec3 c){c*=1.22*ex;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
+vec3 px(vec2 u){return grade(texture(S,u).rgb);}
+float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
+void main(){vec2 q=uv-.5,e=1./vec2(textureSize(S,0));
+  float a=lm(px(uv+e*vec2(-1,-1))),b=lm(px(uv+e*vec2(1,-1))),d=lm(px(uv+e*vec2(-1,1))),f=lm(px(uv+e)),m=lm(px(uv));
+  float lo=min(m,min(min(a,b),min(d,f))),hi=max(m,max(max(a,b),max(d,f)));vec3 c=texture(S,uv).rgb;
+  if(hi-lo>max(.03,hi*.1)){vec2 g=vec2(-(a+b-d-f),a+d-b-f);g=clamp(g/(min(abs(g.x),abs(g.y))+.03*(a+b+d+f)*.25+.004),-6.,6.)*e; // сглаживание краёв
+    vec3 A=.5*(texture(S,uv-g/6.).rgb+texture(S,uv+g/6.).rgb),C=A*.5+.25*(texture(S,uv-g*.5).rgb+texture(S,uv+g*.5).rgb);float l=lm(grade(C));c=l<lo||l>hi?A:C;}
+  c+=texture(Vo,uv).rgb+texture(B,uv).rgb*.5;c*=1.-dot(q,q)*.85;c=grade(c);
+  float l=lm(c);c=mix(vec3(l),c,.90);c=mix(c,c*c*(3.-2.*c),.5);
+  float n=fract(sin(dot(gl_FragCoord.xy+fract(t*7.)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(n-.5)*.024;o=vec4(c*fade,1.);}`;
+
+/* ===== режиссура: три плана, склейки как в кино ===== */
+const S1 = 11, S2 = 20.5;
+function plan(t) {
+  const m = {calf: 1};
+  if (t < S1) { // выходит из синевы навстречу
+    const s = t; m.x = -12.4 + s * 1.13; m.y = -.25 + .25 * Math.sin(s * .3); m.z = -.6; m.yaw = -.05; m.pitch = .03 * Math.sin(s * .4); m.roll = .10 * smooth(5, 11, s); m.ph = -s * 1.75; m.turn = .02;
+    const [a, b, c, k] = curve([[0,3.6,-1.1,2.6,0],[6,3.0,-.85,2.8,.3],[11,2.1,-.45,3.3,1]], s);
+    m.eye = [a, b, c]; m.at = [m.x + mix(1.6, .5, k), m.y - .05, m.z]; m.fov = mix(.36, .47, smooth(3, 10, s));
+    m.kid = [-1.2, 1.45, -1.3]; 
+  } else if (t < S2) { // снизу, против солнца
+    const s = t - S1; m.x = -4.4 + s * .95; m.y = 1.7; m.z = .5; m.yaw = .10; m.pitch = .06; m.roll = -.12 + .02 * s; m.ph = -s * 1.6 + 1; m.turn = -.02;
+    m.eye = [.6 + s * .16, -4.0 + s * .07, -1.6 + s * .08]; m.at = [.35 + s * .17, 2, .15 + .04 * s]; m.fov = .55; m.ex = .66; m.kid = [-1.5, .1, 2.35];
+  } else { // вдоль борта: глаз, плавник, хвост, уход в синеву
+    const s = t - S2, k = curve([[0,3.5,.0,2.05,1.75,-.22,.5],[3.4,2.15,-.05,1.85,1.45,-.24,.4],[6.4,-.7,.25,2.7,.2,-.2,.4],[9,-4.6,.75,3.0,-1.9,0,0],[11.5,-7.6,.9,2.6,-1.2,0,0]], s);
+    m.x = s * .7 + 1.1 * Math.pow(Math.max(0, s - 7), 1.6) * .35; m.y = .3; m.z = 0; m.yaw = 0; m.pitch = -.02; m.roll = -.10 + .10 * smooth(2, 7, s); m.ph = -s * 1.55 + 2.4; m.turn = 0;
+    m.eye = [s * .7 + k[0], m.y + k[1], k[2]]; m.at = [mix(s * .7, m.x, smooth(6, 9, s)) + k[3], m.y + k[4], k[5]]; m.fov = mix(.40, .47, smooth(2, 7, s)); m.kid = [-.2, 1.5, -1.5];
+  }
+  m.eye[0] += .02 * Math.sin(t * .9); m.eye[1] += .03 * Math.sin(t * .7 + 1); m.at[1] += .035 * Math.sin(t * .6); // камера в руках дайвера
+  m.fade = Math.min(smooth(0, 1.2, t), smooth(T, T - 1.4, t)); return m;
+}
+const sub = (a, b) => a.map((x, i) => x - b[i]), norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]], dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const euler = (y, p, r) => { const f = [Math.cos(p)*Math.cos(y), Math.sin(p), -Math.cos(p)*Math.sin(y)], s0 = norm(cross(f, [0,1,0])), u0 = cross(s0, f), c = Math.cos(r), s = Math.sin(r), u = u0.map((q, i) => q*c + s0[i]*s), z = cross(f, u); return [...f, ...u, ...z]; };
+
+function start() {
+  const prog = (v, f) => { const p = gl.createProgram();
+    for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+    const l = {}; return {p, u: n => n in l ? l[n] : l[n] = gl.getUniformLocation(p, n)}; };
+  const P = {whale: prog(VS_WHALE, FS_WHALE), shd: prog(VS_SHD, FS_NIL), cau: prog(VS_Q, FS_CAU), bg: prog(VS_Q, FS_BG), snow: prog(VS_SNOW, FS_SNOW), vol: prog(VS_Q, FS_VOL), blur: prog(VS_Q, FS_BLUR), out: prog(VS_Q, FS_OUT)};
+  const M = mesh(), NI = M.I.length, va = gl.createVertexArray(); gl.bindVertexArray(va);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, M.D, gl.STATIC_DRAW);
+  [[3, 0], [3, 12], [1, 24]].forEach(([n, o], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 28, o); });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.I, gl.STATIC_DRAW);
+  const NS = 5000, vs = gl.createVertexArray(); gl.bindVertexArray(vs); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({length: NS * 4}, rnd), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+  const vq = gl.createVertexArray();
+  const hdr = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  const tex = (w, h, k) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x);
+    if (k === 'depth') gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, hdr ? gl.RGBA16F : gl.RGBA8, w, h, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+    const f = k === 'depth' ? gl.NEAREST : gl.LINEAR, r = k === 'tile' ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, k === 'tile' ? gl.LINEAR_MIPMAP_LINEAR : f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, r); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, r); return x; };
+  const target = (w, h, x, d) => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    if (x) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); if (d) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, d, 0); return {f, w, h, x, d}; };
+  const CQ = target(512, 512, tex(512, 512, 'tile')), SH = target(1536, 1536, null, tex(1536, 1536, 'depth'));
+  gl.drawBuffers([gl.NONE]); gl.bindTexture(gl.TEXTURE_2D, SH.d);
+  for (const [k, v] of [[gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  let W = 0, HH = 0, sc, R = {}, scale = 1, fixed = null;
+  function size() { const d = Math.min(devicePixelRatio || 1, 1.5) * scale, w = fixed ? fixed[0] : Math.max(8, Math.round(cv.clientWidth * d)), h = fixed ? fixed[1] : Math.max(8, Math.round(cv.clientHeight * d));
+    if (w === W && h === HH) return; for (const o of [sc, ...Object.values(R)]) if (o) { gl.deleteTexture(o.x); if (o.d) gl.deleteTexture(o.d); gl.deleteFramebuffer(o.f); }
+    W = cv.width = w; HH = cv.height = h; sc = target(w, h, tex(w, h), tex(w, h, 'depth')); const q = k => target(Math.ceil(w / k), Math.ceil(h / k), tex(Math.ceil(w / k), Math.ceil(h / k)));
+    R = {v: q(2), v2: q(2), b: q(8), b2: q(8)}; }
+  const SUN = norm([.2286, .9340, .2742]), look = {x: 0, y: 0, on: false};
+  const bind = (p, n, i, x) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(p.u(n), i); };
+  const quad = o => { gl.bindFramebuffer(gl.FRAMEBUFFER, o ? o.f : null); gl.viewport(0, 0, o ? o.w : W, o ? o.h : HH); gl.bindVertexArray(vq); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+  function draw(t) {
+    size(); t = clamp(t, 0, T - .001); const m = plan(t);
+    const v = sub(m.at, m.eye), ds = Math.hypot(...v), az = Math.atan2(v[2], v[0]) + look.x, el = clamp(Math.asin(v[1] / ds) + look.y, -1.5, 1.5), eye = m.eye;
+    const F = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)], A = norm(cross(F, [0, 1, 0])), U = cross(A, F);
+    const as = W / HH, fy = m.fov * clamp(1.5 / as, 1, 2), fx = fy * as, n = .05, f = 120, a = -(f + n) / (f - n), b = -2 * f * n / (f - n), e = [-dot(A, eye), -dot(U, eye), dot(F, eye)];
+    const vp = [A[0]/fx, U[0]/fy, -F[0]*a, F[0], A[1]/fx, U[1]/fy, -F[1]*a, F[1], A[2]/fx, U[2]/fy, -F[2]*a, F[2], e[0]/fx, e[1]/fy, e[2]*a + b, -e[2]];
+    const c = [m.x - .3, m.y, m.z], la = norm(cross(SUN, [0, 0, 1])), lb = cross(la, SUN), rr = 4.4, rz = 9; // свет: ортогональная проекция
+    const lvp = [la[0]/rr, lb[0]/rr, -SUN[0]/rz, 0, la[1]/rr, lb[1]/rr, -SUN[1]/rz, 0, la[2]/rr, lb[2]/rr, -SUN[2]/rz, 0, -dot(la, c)/rr, -dot(lb, c)/rr, dot(SUN, c)/rz, 1];
+    const use = p => { gl.useProgram(p.p); gl.uniform1f(p.u('t'), t + 20); gl.uniform3fv(p.u('eye'), eye); gl.uniformMatrix4fv(p.u('vp'), false, vp); gl.uniformMatrix4fv(p.u('lvp'), false, lvp);
+      gl.uniform3fv(p.u('A'), A); gl.uniform3fv(p.u('U'), U); gl.uniform3fv(p.u('F'), F); gl.uniform2f(p.u('fv'), fx, fy); return p; };
+    const herd = p => { gl.bindVertexArray(va); const rot = euler(m.yaw, m.pitch, m.roll);
+      const one = (r, q, sw, pc, kid) => { gl.uniform3fv(p.u('root'), r); gl.uniformMatrix3fv(p.u('rot'), false, q); gl.uniform4fv(p.u('sw'), sw); gl.uniform2fv(p.u('pec'), pc); gl.uniform1f(p.u('calf'), kid); gl.drawElements(gl.TRIANGLES, NI, gl.UNSIGNED_INT, 0); };
+      one([m.x, m.y, m.z], rot, [m.ph, .62, m.turn, 1], [-.12 + .20 * Math.sin(m.ph * .5), Math.cos(m.ph * .5)], 0);
+      const k = m.kid, p2 = m.ph * 1.55 + 1.3; one([m.x + k[0], m.y + k[1] + .1 * Math.sin(t * .8), m.z + k[2]], euler(m.yaw - .06, m.pitch + .05 * Math.sin(t * .6), -m.roll), [p2, .8, -.02, .40], [.05 + .25 * Math.sin(p2 * .5), Math.cos(p2 * .5)], 1); };
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
+    use(P.cau); quad(CQ); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, CQ.x); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.enable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, SH.f); gl.viewport(0, 0, SH.w, SH.h); gl.clear(gl.DEPTH_BUFFER_BIT); herd(use(P.shd));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sc.f); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); use(P.bg); quad(sc); gl.enable(gl.DEPTH_TEST);
+    let p = use(P.whale); bind(p, 'cau', 0, CQ.x); bind(p, 'shm', 1, SH.d); herd(p);
+    p = use(P.snow); gl.uniform1f(p.u('px'), HH / fy / 2); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(vs); gl.drawArrays(gl.POINTS, 0, NS);
+    gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    p = use(P.vol); bind(p, 'cau', 0, CQ.x); bind(p, 'shm', 1, SH.d); bind(p, 'dep', 2, sc.d); quad(R.v);
+    p = P.blur; gl.useProgram(p.p); const bl = (s, d, x, y, cut, k) => { bind(p, 'S', 0, s.x); gl.uniform2f(p.u('dir'), x / d.w, y / d.h); gl.uniform1f(p.u('cut'), cut); gl.uniform1f(p.u('k'), k); quad(d); };
+    bl(R.v, R.v2, 1, 0, 0, .16); bl(R.v2, R.v, 0, 1, 0, .16); bl(sc, R.b, 1, 0, .42, .1); bl(R.b, R.b2, 0, 1, 0, .1); bl(R.b2, R.b, 2, 0, 0, .1); bl(R.b, R.b2, 0, 2, 0, .1);
+    p = P.out; gl.useProgram(p.p); bind(p, 'S', 0, sc.x); bind(p, 'Vo', 1, R.v.x); bind(p, 'B', 2, R.b2.x); gl.uniform1f(p.u('t'), t); gl.uniform1f(p.u('fade'), m.fade); gl.uniform1f(p.u('ex'), m.ex || 1); quad(null);
+  }
+
+  /* ===== звук ===== */
+  async function score() {
+    const sr = 44100, ac = new OfflineAudioContext(2, T * sr, sr), out = ac.createGain(); out.gain.value = .8; out.connect(ac.destination);
+    line(out.gain, [[0, 0], [1.5, .8], [T - 2, .8], [T, 0]]);
+    function line(q, k) { q.setValueAtTime(k[0][1], k[0][0]); k.slice(1).forEach(([a, b]) => q.linearRampToValueAtTime(b, a)); }
+    const ir = ac.createBuffer(2, 5 * sr, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < d.length; i++) { y += .35 * ((Math.random() * 2 - 1) - y); d[i] = y * Math.pow(1 - i / d.length, 2.6); } }
+    const rev = ac.createConvolver(); rev.buffer = ir; rev.connect(out);
+    const nb = ac.createBuffer(1, 6 * sr, sr), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const hiss = (ty, fr, env) => { const n = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = nb; n.loop = true; f.type = ty; line(f.frequency, fr); line(g.gain, env); n.connect(f).connect(g).connect(out); n.start(0); };
+    hiss('lowpass', [[0, 170]], [[0, .30], [8, .4], [16, .28], [24, .42], [T, .3]]); hiss('bandpass', [[0, 420], [11, 700], [20, 380], [T, 520]], [[0, .035], [10, .06], [20, .03], [T, .05]]);
+    // голос: пульсирующая связка через резонаторы, со скольжением
+    const song = (s, d, f, v, pan) => { const o = ac.createOscillator(), lf = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), p = ac.createStereoPanner(), dry = ac.createGain();
+      o.type = 'sawtooth'; line(o.frequency, f.map((h, i) => [s + d * i / (f.length - 1), h])); lf.frequency.value = 5.3; lg.gain.value = f[0] * .012; lf.connect(lg).connect(o.frequency);
+      line(g.gain, [[s, 0], [s + d * .18, v], [s + d * .7, v * .8], [s + d, 0]]); p.pan.value = pan; dry.gain.value = .22;
+      for (const [k, q, a] of [[1, 5, 1], [2.1, 7, .45], [3.3, 9, .2]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.Q.value = q; line(b.frequency, f.map((h, i) => [s + d * i / (f.length - 1), h * k])); bg.gain.value = a; o.connect(b).connect(bg).connect(g); }
+      g.connect(p); p.connect(rev); p.connect(dry).connect(out); for (const x of [o, lf]) { x.start(s); x.stop(s + d + .1); } };
+    song(1.5, 2.8, [140, 210, 185, 120], .55, -.5); song(5.4, 1.7, [260, 420, 610], .38, -.2); song(8, 3, [330, 240, 280, 150], .5, .3);
+    song(12.2, 3.4, [95, 130, 170, 110], .6, .2); song(16.6, 1.4, [420, 700, 520], .26, .6); song(18.4, 1.2, [460, 760, 600], .24, .6);
+    song(21.3, 3.2, [120, 190, 260, 160], .6, -.1); song(25.8, 2, [300, 480, 360], .38, .3); song(28.2, 2.8, [200, 150, 90], .45, .5);
+    const b = await ac.startRendering(); let pk = 0; for (let c = 0; c < 2; c++) for (const x of b.getChannelData(c)) pk = Math.max(pk, Math.abs(x)); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= .85 / pk; } return b;
+  }
+
+  /* ===== управление ===== */
+  let now = 0, last = 0, playing = !matchMedia('(prefers-reduced-motion:reduce)').matches, dirty = true, ema = 16, cool = 0; if (!playing) now = 9;
+  let ac = null, buf = null, node = null, sound = false;
+  const sync = () => { if (node) { node.stop(); node = null; } if (sound && playing && buf) { node = ac.createBufferSource(); node.buffer = buf; node.loop = true; node.connect(ac.destination); node.start(0, now); } };
+  const label = () => { $('play').textContent = playing ? 'Пауза' : 'Играть'; $('snd').textContent = sound ? 'Выключить звук' : 'Включить звук'; };
+  const toggle = () => { playing = !playing; label(); sync(); }; $('play').onclick = toggle;
+  $('seek').oninput = e => { now = +e.target.value % T; dirty = true; }; $('seek').onchange = sync;
+  $('snd').onclick = async () => { if (sound) { sound = false; label(); return sync(); } $('snd').disabled = true; $('snd').textContent = 'Готовлю звук';
+    try { ac ||= new AudioContext(); await ac.resume(); buf ||= await score(); sound = true; } catch (e) { console.warn(e); } $('snd').disabled = false; label(); sync(); };
+  $('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())?.catch?.(() => {});
+  addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); } wake(); });
+  cv.onpointerdown = e => { look.on = true; look.a = e.clientX; look.b = e.clientY; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!look.on) return; look.x -= (e.clientX - look.a) * .003; look.y = clamp(look.y + (e.clientY - look.b) * .003, -1, 1); look.a = e.clientX; look.b = e.clientY; dirty = true; };
+  cv.onpointerup = cv.onpointercancel = () => { look.on = false; };
+  let nap; const wake = () => { document.body.classList.remove('idle'); clearTimeout(nap); nap = setTimeout(() => { if (playing && !document.querySelector('footer :focus-visible')) document.body.classList.add('idle'); }, 3500); };
+  addEventListener('pointermove', wake); addEventListener('pointerdown', wake); wake(); label(); addEventListener('resize', () => dirty = true);
+  document.addEventListener('visibilitychange', () => { if (!sound) return; if (document.hidden) { node?.stop(); node = null; } else sync(); });
+  let live = true;
+  const frame = ms => { if (!live) return; requestAnimationFrame(frame); const raw = ms - last, dt = Math.min(raw, 100) / 1000; last = ms;
+    if (playing) now = (now + dt) % T; if (!look.on && Math.abs(look.x) + Math.abs(look.y) > .001) { const k = Math.exp(-dt * .8); look.x *= k; look.y *= k; dirty = true; }
+    if (!playing && !dirty) return; dirty = false; draw(now); $('seek').value = now;
+    if (raw < 200) ema += (raw - ema) * .05; if (++cool > 60 && ema > 25 && scale > .4) { scale *= .8; cool = 0; ema = 16; } };
+  requestAnimationFrame(ms => { last = ms; frame(ms); });
+  window.film = {T, score, draw, tris: NI / 3, still(w, h) { live = false; fixed = [w, h]; }};
+}
+if (!gl) $('err').textContent = 'Этому браузеру не хватает WebGL2, поэтому анимация не запустится. Попробуйте свежий Chrome, Safari или Firefox.';
+else setTimeout(() => { try { start(); $('err').hidden = true; } catch (e) { console.error(e); $('err').textContent = 'Не получилось запустить графику на этом устройстве.'; } }, 60);
+}
+</script>
+</body>
+</html>
