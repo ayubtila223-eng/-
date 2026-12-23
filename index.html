@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Порт-Мираж</title>
+<meta name="claude:search" content="Браузерная 3D-игра для телефона: открытый приморский город, угон машин, погони с полицией, перестрелки и сюжетные миссии курьера Даны. Экшен от третьего лица в духе криминальных игр с открытым миром. Сенсорный джойстик и кнопки, мини-карта, радио, смена дня и ночи, низкополигональная графика.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#06282d;--sun:#ffd23f;--red:#ff5a3c;--foam:#f4fffb;
+--t:max(12px,env(safe-area-inset-top,0px));--b:max(16px,env(safe-area-inset-bottom,0px));--l:max(14px,env(safe-area-inset-left,0px));--r:max(14px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b6a70;color:var(--foam);font:700 16px/1.35 Rubik,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+canvas#c,#pad,#hud,#hurt{position:fixed;inset:0;width:100%;height:100%}
+#hud{pointer-events:none;text-shadow:0 1px 3px #06282dcc}
+#hud button{pointer-events:auto}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#hurt{pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 20px #e0220f}
+#mapbox{position:absolute;top:var(--t);left:var(--l);width:118px}
+#map{display:block;width:118px;height:118px;border-radius:20px;border:3px solid var(--foam);background:#0f8f94}
+.bar{height:9px;margin-top:6px;border-radius:5px;background:#06282d99;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#5be08a;border-radius:5px}
+#carbar i{background:var(--sun)}
+#stat{position:absolute;top:var(--t);right:calc(var(--r) + 54px);text-align:right}
+#cash{font:400 25px/1 "Dela Gothic One",Rubik,sans-serif;color:var(--sun)}
+#stars{height:24px;margin-top:6px;display:flex;justify-content:flex-end;gap:2px}
+#stars svg{width:22px;height:22px;fill:#06282d88}#stars svg.on{fill:#fff}#stars.blink svg.on{opacity:.4}
+#clock{font-size:14px;margin-top:3px}
+#pause{position:absolute;top:var(--t);right:var(--r);width:44px;height:44px;border-radius:14px;background:#06282d99;display:grid;place-items:center}
+#pause svg{width:20px;fill:#fff}
+#goal{position:absolute;left:var(--l);right:var(--r);top:calc(var(--t) + 158px);max-width:330px;font-size:15px}
+#goal b{color:var(--sun)}#timer{font:400 24px "Dela Gothic One",Rubik,sans-serif;display:block}
+#talk{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--t) + 212px);width:min(420px,calc(100% - 28px));padding:11px 14px;border-radius:16px;background:var(--foam);color:var(--ink);text-shadow:none;font-weight:500;font-size:16px}
+#talk b{display:block;font-weight:800;color:#0b6a70}
+#big{position:absolute;inset:44% 0 auto;text-align:center;font:400 clamp(30px,9vw,60px)/1.05 "Dela Gothic One",Rubik,sans-serif;padding:0 16px}
+#big small{display:block;font:700 18px/1.4 Rubik,sans-serif;margin-top:8px;color:var(--sun)}
+#bust{position:absolute;left:50%;top:62%;width:180px;margin-left:-90px;text-align:center;font-size:14px}#bust i{background:var(--red)}
+#stick{position:absolute;width:124px;height:124px;border-radius:50%;background:#06282d55;border:3px solid #f4fffb88;left:calc(var(--l) + 14px);bottom:calc(var(--b) + 26px)}
+#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--foam)}
+.btn{position:absolute;display:grid;place-items:center;align-content:center;border-radius:50%;background:#06282d99;width:66px;height:66px;font-size:13px;line-height:1.1;border:3px solid #f4fffb66}
+.btn svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.dn{transform:scale(.92);filter:brightness(1.4)}
+#bAct{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 128px);background:var(--sun);color:var(--ink);text-shadow:none;border-color:#fff}
+#bFire{right:calc(var(--r) + 4px);bottom:calc(var(--b) + 24px);width:88px;height:88px;background:var(--red);border-color:#fff}
+#bGun{right:calc(var(--r) + 106px);bottom:calc(var(--b) + 24px)}
+#bGas{right:calc(var(--r) + 2px);bottom:calc(var(--b) + 14px);width:82px;height:106px;border-radius:24px;background:#1fae62;border-color:#fff}
+#bBrk{right:calc(var(--r) + 96px);bottom:calc(var(--b) + 14px);width:76px;height:76px;border-radius:24px;background:var(--red);border-color:#fff}
+#bHand{right:calc(var(--r) + 96px);bottom:calc(var(--b) + 102px)}
+#bRad{right:calc(var(--r) + 8px);bottom:calc(var(--b) + 208px);width:52px;height:52px}
+.car #bAct{bottom:calc(var(--b) + 132px)}
+#spd{position:absolute;right:var(--r);top:calc(var(--t) + 82px);font:400 22px "Dela Gothic One",Rubik,sans-serif}#spd small{font:700 13px Rubik,sans-serif}
+.foot .oncar,.car .onfoot{display:none!important}
+.sheet{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--t) + 12px) calc(var(--r) + 8px) calc(var(--b) + 12px) calc(var(--l) + 8px);background:linear-gradient(#06282d00 25%,#06282de0 78%);overflow:auto}
+.sheet>div{width:100%;max-width:460px;margin:0 auto}
+h1{font:400 clamp(42px,13vw,76px)/.98 "Dela Gothic One",Rubik,sans-serif;margin:0 0 10px;color:var(--sun);text-shadow:0 4px 0 #0b4a50}
+h2{font:400 32px/1.05 "Dela Gothic One",Rubik,sans-serif;margin:0 0 14px}
+.sheet p{margin:0 0 16px;font-weight:500;font-size:17px;max-width:36em}
+.sheet button{display:block;width:100%;min-height:52px;border-radius:16px;margin-top:9px;background:#f4fffb26;padding:8px 16px;touch-action:manipulation}
+.sheet button.main{background:var(--sun);color:var(--ink);font-size:20px;min-height:62px;font-weight:800}
+#menu{background:#06282de6;justify-content:center}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:9px}
+.help{font-size:14px!important;margin-top:16px!important;opacity:.85}
+@media(min-aspect-ratio:1/1){
+#goal{top:var(--t);left:calc(var(--l) + 132px);right:200px;max-width:420px}
+#bust{top:56%}#talk{top:auto;left:47%;bottom:calc(var(--b) + 6px);width:min(400px,calc(100% - 500px));font-size:15px}
+#big{top:24%}
+.sheet{background:linear-gradient(90deg,#06282de0 10%,#06282d00 80%);justify-content:center}.sheet>div{margin:0}#menu>div{margin:0 auto}
+h1{font-size:clamp(40px,9vw,84px)}
+}
+@media(max-height:420px){#bRad{right:calc(var(--r) + 186px);bottom:calc(var(--b) + 14px)}#menu{justify-content:flex-start}#menu .help{display:none}}
+</style></head><body>
+<canvas id="c" aria-label="Игровой мир"></canvas><div id="pad"></div><div id="hurt"></div>
+<div id="hud" class="foot" hidden>
+ <div id="mapbox"><canvas id="map" width="236" height="236" aria-label="Мини-карта"></canvas><div class="bar"><i id="hp"></i></div><div class="bar oncar" id="carbar"><i id="chp"></i></div></div>
+ <div id="stat"><div id="cash">$0</div><div id="stars"></div><div id="clock"></div></div>
+ <button id="pause" aria-label="Пауза"><svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zM12 2h5v16h-5z"/></svg></button>
+ <div id="spd" class="oncar"><span id="spdv">0</span> <small>км/ч</small></div>
+ <div id="goal"><span id="timer" hidden></span><span id="goalt"></span></div>
+ <div id="big" hidden></div>
+ <div id="bust" hidden>Тебя задерживают!<div class="bar"><i id="bustv"></i></div></div>
+ <div id="talk" hidden></div>
+ <div id="stick"><i></i></div>
+ <button class="btn" id="bAct" hidden>Сесть</button>
+ <button class="btn onfoot" id="bFire" aria-label="Атака"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+ <button class="btn onfoot" id="bGun">Кулаки</button>
+ <button class="btn oncar" id="bGas"><svg viewBox="0 0 24 24"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg>Газ</button>
+ <button class="btn oncar" id="bBrk">Тормоз</button>
+ <button class="btn oncar" id="bHand">Занос</button>
+ <button class="btn oncar" id="bRad" aria-label="Радио"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+</div>
+<div class="sheet" id="title"><div><h1>Порт-Мираж</h1>
+<p>Дана возила посылки, пока в одной не оказались чужие деньги. Теперь за ней гоняется весь остров.</p>
+<button class="main" id="play">Загрузка города…</button></div></div>
+<div class="sheet" id="menu" hidden><div><h2>Пауза</h2>
+<button class="main" id="mGo">Продолжить</button>
+<div class="two"><button id="mSnd">Звук: вкл</button><button id="mGfx">Графика: авто</button><button id="mFull">На весь экран</button><button id="mNew">Начать заново</button></div>
+<p class="help">Слева джойстик, справа веди пальцем, чтобы смотреть вокруг. Чтобы сбросить розыск, скройся с глаз полиции или заедь в покраску «П». Аптека «А» лечит, в «О» продают патроны. На компьютере: WASD, F — машина, пробел — атака или занос, Q — оружие, R — радио.</p></div></div>
+<script src="three.min.js"></script><script src="game.js"></script>
+</body></html>
