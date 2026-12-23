@@ -406,7 +406,7 @@ function folkAI(p, dt) {
   // полиция и бандиты
   const h = Math.atan2(dx, dz), see = d < 45 && sees(p.x, p.z, P.x, P.z), shoot = p.role === 'gang' ? d < 26 : wanted >= 3 && d < 24, stop = shoot ? p.range : 1;
   if (d > 60 && p.role === 'gang') { walk(p, p.h, 0, dt); return; }
-  if (p.role === 'gang' && !p.mad && d > 24) { walk(p, p.h, 0, dt); return; } p.mad = true;
+  if (p.role === 'gang' && !p.mad && d > 24 && !mis.foes.some(o => o.mad)) { walk(p, p.h, 0, dt); return; } p.mad = true;
   walk(p, h + (see ? 0 : p.wall ? 1.3 * p.side : 0), d > stop || !see ? (p.role === 'cop' ? 6 : 4.4) : 0, dt); if (p.v < 1) p.h = h;
   p.cd = (p.cd || 1) - dt; if (shoot && see && p.cd <= 0) { p.cd = rnd(1.2, 2.5); p.aim = .5; p.h = h; sfx.shot(.4); const hit = rnd() < (P.car ? .4 : P.v > 4 ? .22 : .45); tracer(p, { x: P.x + (hit ? 0 : rnd(-2, 2)), z: P.z + (hit ? 0 : rnd(-2, 2)) }); if (hit) P.car ? hurtCar(P.car, 5) : damage(5); }
 }
@@ -464,7 +464,7 @@ function act() { if (state !== 'play') return; if (P.car) { if (speedOf(P.car) <
 function attack() {
   if (P.cd > 0 || P.car || P.down) return; const gun = P.gun && P.ammo > 0, R = gun ? 38 : 2.3; let best = null, bs = 1e9;
   const dir = inp.x || inp.y ? P.h : camYaw;
-  for (const p of folk) { if (p.down) continue; const dx = p.x - P.x, dz = p.z - P.z, d = hyp(dx, dz), a = Math.abs(wrap(Math.atan2(dx, dz) - dir)); if (d > R || (d > 2.5 && a > (p.role !== 'ped' && p.mad ? 4 : .75))) continue; const s = d + a * 12 + (p.role === 'ped' ? 22 : 0); if (s < bs && sees(P.x, P.z, p.x, p.z)) { bs = s; best = p; } }
+  for (const p of folk) { if (p.down || (gun && p.role === 'ped' && mis.foes.length)) continue; const dx = p.x - P.x, dz = p.z - P.z, d = hyp(dx, dz), a = Math.abs(wrap(Math.atan2(dx, dz) - dir)); if (d > R || (d > 2.5 && a > (p.role !== 'ped' && p.mad ? 4 : .75))) continue; const s = d + a * 12 + (p.role === 'ped' ? 22 : 0); if (s < bs && sees(P.x, P.z, p.x, p.z)) { bs = s; best = p; } }
   if (best) P.h = Math.atan2(best.x - P.x, best.z - P.z); else P.h = dir;
   if (gun) {
     P.ammo--; P.cd = .27; P.aim = .6; sfx.shot(1); shake = Math.max(shake, .12); panic(P.x, P.z, 32); if (!mis.foes.length && folk.some(p => p.role !== 'gang' && !p.down && near(p, 30))) crime(.08);
@@ -561,7 +561,7 @@ function step() {
   const m = mis.on; mis.st++; const s = m.steps[mis.st]; if (!s) return winMission(); mis.time = s.time || 0; mis.ri = 0; mis.go = !s.car || !!P.car;
   if (s.t === 'heat') { wanted = Math.max(wanted, s.v + .01); hidden = 0; sfx.star(); if (s.big) big(s.big, '', 2); step(); }
   else if (s.t === 'steal') { for (const c of cars) if (c !== P.car && hyp(c.x - s.p.x, c.z - s.p.z) < 9) dropCar(c); cars = cars.filter(c => !c.dead); mis.car = addCar('sport', s.p.x, s.p.z, 0, null, '#e0301e'); }
-  else if (s.t === 'kill') { mis.foes = []; for (let q = 0; q < s.n; q++) { const a = q / s.n * TAU; const p = person(s.c.x + Math.sin(a) * 9, s.c.z + Math.cos(a) * 9, { role: 'gang', shirt: '#5b1f2b', pants: '#2a2a2b', cap: '#5b1f2b', hp: 50, range: rnd(7, 14), side: q % 2 ? 1 : -1, h: a }); folk.push(p); mis.foes.push(p); } }
+  else if (s.t === 'kill') { mis.foes = []; for (let q = 0; q < s.n; q++) { const a = q / s.n * TAU; const p = person(s.c.x + Math.sin(a) * 9, s.c.z + Math.cos(a) * 9, { role: 'gang', shirt: '#5b1f2b', pants: '#2a2a2b', cap: '#5b1f2b', hp: 100, range: rnd(7, 14), side: q % 2 ? 1 : -1, h: a }); folk.push(p); mis.foes.push(p); } }
 }
 function endMission() { mis.on = null; mis.cool = 3; mis.time = 0; if (mis.car) { mis.car.keep = clock + 20; mis.car = null; } for (const p of mis.foes) if (!p.down) p.gone = true; mis.foes = []; }
 function winMission() { const m = mis.on; endMission(); money(m.pay); sfx.win(); if (mis.i < MIS.length) { mis.i++; if (mis.i === MIS.length) { big('Остров твой', 'Сюжет пройден. Город открыт: катайся и бери подработки', 6); } else big('Готово!', '+$' + m.pay, 3); } else { jobs++; mis.job = null; big('Доставлено', '+$' + m.pay, 2.4); } save(); }
